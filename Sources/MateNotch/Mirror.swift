@@ -152,18 +152,11 @@ final class PhotoSaver: NSObject, AVCapturePhotoCaptureDelegate {
 struct MirrorView: View {
     @ObservedObject var mirror = MirrorService.shared
     @AppStorage("mirrorFlip") var flipped = true       // ayna gibi: sağ-sol ters
-    @AppStorage("mirrorLight") var light = false       // halka ışık
+    @AppStorage("mirrorLight") var light = false       // ekran ışığı (ScreenLight.swift)
     @AppStorage("mirrorLightLevel") var lightLevel = 1.0     // 0,2…1: ışığın parlaklığı
-    @AppStorage("mirrorLightWidth") var lightWidth = 12.0    // 4…20 pt: ışığın kalınlığı
+    @AppStorage("mirrorLightSize") var lightSize = 120.0     // 40…240 pt: ekran çerçevesindeki ışığın kalınlığı
     @AppStorage("mirrorLightColor") var lightColor = "white" // white / yellow / blue
 
-    private var lightTint: Color {
-        switch lightColor {
-        case "yellow": return Color(red: 1.0, green: 0.82, blue: 0.40)     // sıcak ışık
-        case "blue": return Color(red: 0.55, green: 0.76, blue: 1.0)       // soğuk ışık
-        default: return .white
-        }
-    }
     @State private var flash = false                         // çekim anında beyaz parlama
     @State private var shot: URL?                            // son çekilen fotoğraf (küçük önizleme)
 
@@ -194,14 +187,7 @@ struct MirrorView: View {
                         }
                         .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.white).opacity(flash ? 0.9 : 0).allowsHitTesting(false) }
                         .aspectRatio(4.0 / 3.0, contentMode: .fit)       // dar ve uzun: yüzü ortada, yanlarda boşluk
-                        .background {
-                            // Halka ışık: kameranın DIŞINDA çizilir, kamera çerçevesinin boyutu ve konumu ışık açılıp kapanınca değişmez
-                            RoundedRectangle(cornerRadius: 12 + lightWidth, style: .continuous)
-                                .fill(lightTint.opacity(light ? 0.2 + 0.8 * lightLevel : 0))
-                                .shadow(color: lightTint.opacity(light ? 0.55 * lightLevel : 0), radius: light ? lightWidth : 0)
-                                .padding(-lightWidth)
-                        }
-                        .padding(.vertical, 10)                          // ışık için sabit pay (yerleşim ışıkla değişmez)
+                        .padding(.vertical, 4)
                 case .denied:
                     VStack(spacing: 8) {
                         Image(systemName: "video.slash.fill").font(.system(size: 24)).foregroundStyle(.white.opacity(0.4))
@@ -222,7 +208,7 @@ struct MirrorView: View {
                 // Işık ayarları: kameranın solunda, yalnızca ışık açıkken
                 HStack(spacing: 14) {
                     lightSlider("sun.max", $lightLevel, 0.2...1, tip: L("Işık seviyesi"))
-                    lightSlider("circle.dashed", Binding(get: { (lightWidth - 4) / 16 }, set: { lightWidth = 4 + 16 * $0 }), 0...1, tip: L("Işık kalınlığı"))
+                    lightSlider("circle.dashed", $lightSize, 40...240, tip: L("Işık kalınlığı"))
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                 .padding(.leading, 26)
@@ -234,7 +220,7 @@ struct MirrorView: View {
                     toggle("sun.max.fill", on: light, tip: L("Işık")) { light.toggle() }
                         .zIndex(2)                                        // renkler bu düğmenin altından çıkar / altına girer
                     // Renkler her zaman yerleşimde; açılış/kapanış konum + saydamlık + ölçek animasyonuyla (geçiş yerine, güvenilir çalışır)
-                    ForEach(Array([("white", Color.white, L("Beyaz")), ("yellow", Color(red: 1.0, green: 0.82, blue: 0.40), L("Sarı")), ("blue", Color(red: 0.55, green: 0.76, blue: 1.0), L("Mavi"))].enumerated()), id: \.element.0) { i, item in
+                    ForEach(Array([("white", Color.white, L("Beyaz")), ("yellow", ScreenLightView.tint("yellow"), L("Sarı")), ("blue", ScreenLightView.tint("blue"), L("Mavi"))].enumerated()), id: \.element.0) { i, item in
                         Button { withAnimation(.easeOut(duration: 0.2)) { lightColor = item.0 } } label: {
                             Circle().fill(item.1).frame(width: 24, height: 24)
                                 .overlay(Circle().stroke(.white.opacity(lightColor == item.0 ? 0.95 : 0.0), lineWidth: 2).padding(-3.5))
@@ -254,7 +240,8 @@ struct MirrorView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onAppear { mirror.start() }
-        .onDisappear { mirror.stop() }
+        .onChange(of: light && mirror.state == .running, initial: true) { _, on in ScreenLight.shared.set(on) }
+        .onDisappear { mirror.stop(); ScreenLight.shared.hide() }
     }
 
     private func snap() {

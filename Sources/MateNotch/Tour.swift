@@ -63,7 +63,7 @@ enum TourCatalog {
                  text: L("Ses çalan her uygulamanın seviyesini ayrı ayarla; simgeye tıklayınca o uygulamayı susturursun. macOS bir kez ses kaydı izni sorar."),
                  keys: ["showMixer"]),
         TourStep(id: "mirror", icon: "person.crop.square", title: L("Kamera aynası"),
-                 text: L("Kameranı ayna gibi kullan, fotoğraf çek, halka ışığı aç. Kamera yalnızca Ayna sekmesi açıkken çalışır."),
+                 text: L("Kameranı ayna gibi kullan, fotoğraf çek, ekran ışığını aç. Kamera yalnızca Ayna sekmesi açıkken çalışır."),
                  keys: ["showMirror"]),
         TourStep(id: "shortcutstab", icon: "square.grid.2x2.fill", title: L("Kestirmeler sekmesi"),
                  text: L("Apple Kestirmeler'den seçtiğin kestirmeleri kendi simge ve renklerinle tek tıkla çalıştır."),

@@ -109,7 +109,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc func tour() { TourWindow.show() }
     @objc func whatsNew() { WhatsNew.show() }
     @objc func guide() { GuideService.shared.start() }
-    func applicationWillTerminate(_ n: Notification) { MixerService.shared.stopAll() }
+    func applicationWillTerminate(_ n: Notification) { MixerService.shared.stopAll(); ScreenLight.shared.hide() }
     @objc func markupClipboard() { MarkupWindow.showClipboard() }
     @objc func settings() { SettingsWindow.show() }
 }

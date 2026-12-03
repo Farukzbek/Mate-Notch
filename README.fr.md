@@ -57,7 +57,7 @@
 - **Sauvegarde des réglages :** Exporter et importer depuis Réglages › Général.
 - **Onglet Notes :** Un bloc-notes d'une ligne dans le notch. Cliquez sur une note pour la copier, ou envoyez-la (ou toutes) vers l'app Notes.
 - **Mixeur audio :** Réglez le volume de chaque app qui joue du son avec des canaux verticaux ; un clic sur l'icône coupe cette app. Les niveaux sont mémorisés.
-- **Miroir caméra :** Utilisez votre caméra comme miroir, prenez des photos (enregistrées sur le Bureau, dans le presse-papiers et sur l'étagère) et allumez un anneau lumineux dont le niveau, l'épaisseur et la couleur (blanc, jaune, bleu) sont réglables. La caméra ne fonctionne que lorsque l'onglet est ouvert.
+- **Miroir caméra :** Utilisez votre caméra comme miroir, prenez des photos (enregistrées sur le Bureau, dans le presse-papiers et sur l'étagère) et transformez tout le pourtour de l'écran en une lumière douce dont le niveau, l'épaisseur et la couleur (blanc, jaune, bleu) sont réglables ; la luminosité passe au maximum tant qu'elle est allumée, puis revient à sa valeur. La caméra ne fonctionne que lorsque l'onglet est ouvert.
 - **Onglet Raccourcis :** Épinglez des Raccourcis Apple avec vos propres icônes et couleurs et lancez-les en un clic.
 - **Guide interactif :** Après la configuration, un guide pas à pas met en lumière chaque fonction dans le notch ; relançable à tout moment depuis l'icône de la barre des menus.
 - **Plus de musique :** Un minuteur de veille (arrêt après 15–90 min ou à la fin du morceau), un cœur pour aimer le morceau dans Apple Music et une traduction facultative des paroles par IA dans la langue de l'interface.

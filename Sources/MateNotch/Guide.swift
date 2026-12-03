@@ -61,7 +61,7 @@ final class GuideService: ObservableObject {
                            text: L("Her şey burada: arama çubuğu ve 🌐 dil menüsüyle istediğin ayarı hemen bulursun.")))
         add(.notes, "bottom.notes", L("Notlar"), L("Hızlı not al; tıklayınca panoya kopyalanır, istersen Notlar uygulamasına aktar."))
         add(.mixer, "bottom.mixer", L("Ses mikseri"), L("Ses çalan her uygulamanın seviyesini ayrı ayarla; simgeye tıklayınca susturur."))
-        add(.mirror, "bottom.mirror", L("Ayna"), L("Kameranı ayna gibi kullan, fotoğraf çek, halka ışığı aç. Kamera yalnızca bu sekme açıkken çalışır."), open: false)
+        add(.mirror, "bottom.mirror", L("Ayna"), L("Kameranı ayna gibi kullan, fotoğraf çek, ekran ışığını aç. Kamera yalnızca bu sekme açıkken çalışır."), open: false)
         add(.shortcuts, "bottom.shortcuts", L("Kestirmeler"), L("Apple Kestirmeler'den seçtiğin kestirmeleri kendi simge ve renklerinle tek tıkla çalıştır."))
         s.append(GuideStep(id: "done", target: nil, tab: .home, title: L("Hazırsın!"),
                            text: L("Rehberi menü çubuğundaki simgeden ya da Ayarlar › Genel'den istediğin zaman yeniden başlatabilirsin.")))

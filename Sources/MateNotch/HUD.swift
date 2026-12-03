@@ -177,6 +177,10 @@ final class HUDService: ObservableObject {
         return get(id, &b) == 0 && b >= 0 ? b : nil
     }
 
+    private var brightMutedUntil = Date.distantPast
+    /// Uygulamanın kendi yaptığı parlaklık değişimi (ayna ışığı) gösterge çıkarmasın.
+    func muteBrightness() { brightMutedUntil = Date().addingTimeInterval(1.5) }
+
     static func setBrightness(_ v: Float) -> Bool {
         guard let set = dsSet, let id = builtinDisplay else { return false }
         return set(id, min(1, max(0, v))) == 0
@@ -221,7 +225,7 @@ final class HUDService: ObservableObject {
         let stepFrac = Float(max(1, min(20, d.double(forKey: Pref.hudStep)))) / 100
         let maxManual: Float = d.bool(forKey: Pref.hudHideSystem) ? max(0.15, stepFrac * 2 + 0.03) : 0.15
         if d.bool(forKey: Pref.hudBrightness), let b = Self.readBrightness() {
-            if brightBase == nil { brightBase = b; brightBaseAt = now }
+            if brightBase == nil || now < brightMutedUntil { brightBase = b; brightBaseAt = now }
             else if let base = brightBase {
                 let active = visible && kind == .brightness
                 if abs(b - base) >= (active ? 0.003 : 0.03) {

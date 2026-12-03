@@ -8409,70 +8409,70 @@
         }
       }
     },
-    "Kameranı ayna gibi kullan, fotoğraf çek, halka ışığı aç. Kamera yalnızca Ayna sekmesi açıkken çalışır.": {
+    "Kameranı ayna gibi kullan, fotoğraf çek, ekran ışığını aç. Kamera yalnızca Ayna sekmesi açıkken çalışır.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use your camera as a mirror, take photos, turn on the ring light. The camera only runs while the Mirror tab is open."
+            "value": "Use your camera as a mirror, take photos, turn on the screen light. The camera only runs while the Mirror tab is open."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nutze deine Kamera als Spiegel, mach Fotos, schalte das Ringlicht ein. Die Kamera läuft nur, solange der Spiegel-Tab geöffnet ist."
+            "value": "Nutze deine Kamera als Spiegel, mach Fotos, schalte das Bildschirmlicht ein. Die Kamera läuft nur, solange der Spiegel-Tab geöffnet ist."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usa tu cámara como espejo, haz fotos, enciende la luz anular. La cámara solo funciona con la pestaña Espejo abierta."
+            "value": "Usa tu cámara como espejo, haz fotos, enciende la luz de pantalla. La cámara solo funciona con la pestaña Espejo abierta."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Utilisez votre caméra comme miroir, prenez des photos, allumez l'anneau lumineux. La caméra ne fonctionne que lorsque l'onglet Miroir est ouvert."
+            "value": "Utilisez votre caméra comme miroir, prenez des photos, allumez la lumière de l'écran. La caméra ne fonctionne que lorsque l'onglet Miroir est ouvert."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use sua câmera como espelho, tire fotos, ligue o anel de luz. A câmera só funciona com a aba Espelho aberta."
+            "value": "Use sua câmera como espelho, tire fotos, ligue a luz da tela. A câmera só funciona com a aba Espelho aberta."
           }
         }
       }
     },
-    "Kameranı ayna gibi kullan, fotoğraf çek, halka ışığı aç. Kamera yalnızca bu sekme açıkken çalışır.": {
+    "Kameranı ayna gibi kullan, fotoğraf çek, ekran ışığını aç. Kamera yalnızca bu sekme açıkken çalışır.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use your camera as a mirror, take photos, turn on the ring light. The camera only runs while this tab is open."
+            "value": "Use your camera as a mirror, take photos, turn on the screen light. The camera only runs while this tab is open."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nutze deine Kamera als Spiegel, mach Fotos, schalte das Ringlicht ein. Die Kamera läuft nur, solange dieser Tab geöffnet ist."
+            "value": "Nutze deine Kamera als Spiegel, mach Fotos, schalte das Bildschirmlicht ein. Die Kamera läuft nur, solange dieser Tab geöffnet ist."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usa tu cámara como espejo, haz fotos, enciende la luz anular. La cámara solo funciona con esta pestaña abierta."
+            "value": "Usa tu cámara como espejo, haz fotos, enciende la luz de pantalla. La cámara solo funciona con esta pestaña abierta."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Utilisez votre caméra comme miroir, prenez des photos, allumez l'anneau lumineux. La caméra ne fonctionne que lorsque cet onglet est ouvert."
+            "value": "Utilisez votre caméra comme miroir, prenez des photos, allumez la lumière de l'écran. La caméra ne fonctionne que lorsque cet onglet est ouvert."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use sua câmera como espelho, tire fotos, ligue o anel de luz. A câmera só funciona com esta aba aberta."
+            "value": "Use sua câmera como espelho, tire fotos, ligue a luz da tela. A câmera só funciona com esta aba aberta."
           }
         }
       }
