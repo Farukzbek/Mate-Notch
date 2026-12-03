@@ -156,6 +156,11 @@ struct MirrorView: View {
     @AppStorage("mirrorLightLevel") var lightLevel = 1.0     // 0,2…1: ışığın parlaklığı
     @AppStorage("mirrorLightSize") var lightSize = 120.0     // 40…240 pt: ekran çerçevesindeki ışığın kalınlığı
     @AppStorage("mirrorLightColor") var lightColor = "white" // white / yellow / blue
+    @AppStorage("mirrorLightMode") var lightMode = "screen"  // screen: ekran çerçevesi / notch: notch'un kendisi
+    var notchLight = NotchLight()
+    /// Notch ışığında "kalınlık" kaydırıcısı kamerayı küçültür: çevresinde daha çok ışık kalır.
+    private var cameraInset: CGFloat { notchLight.lit ? 8 + CGFloat((lightSize - 40) / 200) * 44 : 4 }
+    private var panelFill: Color { .black.opacity(notchLight.lit ? 0.84 : 0) }   // ışıklı zeminde denetimler okunsun
 
     @State private var flash = false                         // çekim anında beyaz parlama
     @State private var shot: URL?                            // son çekilen fotoğraf (küçük önizleme)
@@ -187,7 +192,8 @@ struct MirrorView: View {
                         }
                         .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.white).opacity(flash ? 0.9 : 0).allowsHitTesting(false) }
                         .aspectRatio(4.0 / 3.0, contentMode: .fit)       // dar ve uzun: yüzü ortada, yanlarda boşluk
-                        .padding(.vertical, 4)
+                        .padding(.vertical, cameraInset)
+                        .animation(.snappy(duration: 0.25), value: notchLight.lit)
                 case .denied:
                     VStack(spacing: 8) {
                         Image(systemName: "video.slash.fill").font(.system(size: 24)).foregroundStyle(.white.opacity(0.4))
@@ -205,13 +211,23 @@ struct MirrorView: View {
                 }
             }
             if mirror.state == .running && light {
-                // Işık ayarları: kameranın solunda, yalnızca ışık açıkken
-                HStack(spacing: 14) {
-                    lightSlider("sun.max", $lightLevel, 0.2...1, tip: L("Işık seviyesi"))
-                    lightSlider("circle.dashed", $lightSize, 40...240, tip: L("Işık kalınlığı"))
+                // Işık ayarları: kameranın solunda, yalnızca ışık açıkken; altında ışık seçeneği
+                VStack(spacing: 10) {
+                    HStack(spacing: 14) {
+                        lightSlider("sun.max", $lightLevel, 0.2...1, tip: L("Işık seviyesi"))
+                        lightSlider("circle.dashed", $lightSize, 40...240, tip: L("Işık kalınlığı"))
+                    }
+                    HStack(spacing: 2) {
+                        modeButton("screen", "display", tip: L("Ekran çerçevesi ışığı"))
+                        modeButton("notch", "rectangle.topthird.inset.filled", tip: L("Notch ışığı"))
+                    }
+                    .padding(2)
+                    .background(Capsule().fill(.white.opacity(0.12)))
                 }
+                .padding(.horizontal, 8).padding(.vertical, 10)
+                .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(panelFill))
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-                .padding(.leading, 26)
+                .padding(.leading, 18)
                 .transition(.opacity)
             }
             if mirror.state == .running {
@@ -234,13 +250,18 @@ struct MirrorView: View {
                         .zIndex(Double(1 - i) * 0.1)
                     }
                 }
+                .padding(.horizontal, 9).padding(.vertical, 7)
+                .background(alignment: .top) {                     // yalnızca notch ışığında: koyu zemin
+                    Capsule().fill(panelFill).frame(height: light ? 170 : 42)
+                }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                .padding(.top, 14).padding(.trailing, 56)
+                .padding(.top, 7).padding(.trailing, 47)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onAppear { mirror.start() }
-        .onChange(of: light && mirror.state == .running, initial: true) { _, on in ScreenLight.shared.set(on) }
+        .onChange(of: light && mirror.state == .running, initial: true) { _, on in ScreenLight.shared.set(on, frame: lightMode == "screen") }
+        .onChange(of: lightMode) { _, m in ScreenLight.shared.set(light && mirror.state == .running, frame: m == "screen") }
         .onDisappear { mirror.stop(); ScreenLight.shared.hide() }
     }
 
@@ -265,6 +286,17 @@ struct MirrorView: View {
             Image(systemName: icon).font(.system(size: 12)).foregroundStyle(.white.opacity(0.65))
         }
         .tip(tip, .top, leading: true)
+    }
+
+    private func modeButton(_ id: String, _ icon: String, tip: String) -> some View {
+        Button { withAnimation(.snappy(duration: 0.25)) { lightMode = id } } label: {
+            Image(systemName: icon).font(.system(size: 11, weight: .semibold))
+                .frame(width: 32, height: 22)
+                .foregroundStyle(lightMode == id ? .black : .white.opacity(0.75))
+                .background(Capsule().fill(lightMode == id ? Color.white : .clear))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(PressStyle()).tip(tip, .top, leading: true)
     }
 
     private func toggle(_ icon: String, on: Bool, tip: String, _ action: @escaping () -> Void) -> some View {

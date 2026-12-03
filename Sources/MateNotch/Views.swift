@@ -40,6 +40,7 @@ struct RootView: View {
     @AppStorage(Pref.glassClear) var glassClear = true
     @AppStorage(Pref.collapsedExtraW) var exW = 0.0
     @AppStorage(Pref.collapsedExtraH) var exH = 0.0
+    var notchLight = NotchLight()
 
     var showPill: Bool {
         guard lyricsOn, lyricsInNotch, media.isPlaying, case .synced = lyrics.state else { return false }
@@ -90,6 +91,10 @@ struct RootView: View {
                                          startPoint: .topLeading, endPoint: .bottom))
                     .transition(.opacity)
             }
+            if notchLight.lit {                          // "Notch ışığı": notch'un tamamı ışık olur
+                shape.fill(notchLight.tint).opacity(notchLight.strength)
+                    .transition(.opacity.animation(.easeInOut(duration: 0.25)))
+            }
             if open {
                 // Sabit boyutlu içerik: kabuk küçülürken yeniden yerleşim (layout) yapılmaz, sadece kırpılır.
                 OpenContent()
@@ -131,7 +136,8 @@ struct RootView: View {
             NotchShape(top: open ? 16 : 6, bottom: open ? 30 : (pill ? 18 : 11))
                 .fill((open || styleCollapsed) && bgStyle == "glass" ? Color.clear : Color.black)
                 .frame(width: w, height: h)
-                .shadow(color: .black.opacity(open ? 0.45 : 0), radius: 12, y: 6)
+                .shadow(color: notchLight.lit ? notchLight.tint.opacity(0.75 * notchLight.strength) : .black.opacity(open ? 0.45 : 0),
+                        radius: notchLight.lit ? 24 : 12, y: notchLight.lit ? 4 : 6)
         )
         .scaleEffect(u, anchor: .top)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -366,6 +372,7 @@ struct OpenContent: View {
             }
             .padding(.horizontal, 26)
             .frame(height: g.notchHeight / CGFloat(uiScale))
+            .modifier(OnNotchLight())
             .zIndex(5)   // etiketler gövdenin üstünde çizilsin
 
             Group {
@@ -402,6 +409,7 @@ struct OpenContent: View {
                     }
                 }
                 .frame(maxWidth: .infinity).frame(height: 26)
+                .modifier(OnNotchLight())
                 .padding(.bottom, 10)
                 .zIndex(5)
             }

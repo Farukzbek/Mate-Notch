@@ -57,7 +57,7 @@
 - **Back up settings:** Export and import from Settings › General.
 - **Notes tab:** A one-line notepad in the notch. Click a note to copy it, or send it (or all of them) to the Notes app.
 - **Audio mixer:** Set the volume of every app that is playing sound with vertical channels; click an icon to mute that app. Levels are remembered.
-- **Camera mirror:** Use your camera as a mirror, take photos (saved to the Desktop, clipboard and shelf) and turn the whole screen edge into a soft light with adjustable level, thickness and colour (white, yellow, blue); screen brightness goes to maximum while it is on and returns afterwards. The camera only runs while the tab is open.
+- **Camera mirror:** Use your camera as a mirror, take photos (saved to the Desktop, clipboard and shelf) and switch on a light with adjustable level, thickness and colour (white, yellow, blue) — either the whole screen edge or the notch itself; screen brightness goes to maximum while it is on and returns afterwards. The camera only runs while the tab is open.
 - **Shortcuts tab:** Pin Apple Shortcuts with your own icons and colours and run them with one click.
 - **Interactive guide:** After setup a step-by-step guide spotlights each feature in the notch; restart it any time from the menu bar icon.
 - **More music:** A sleep timer (stop after 15–90 min or when the song ends), a heart to like the song in Apple Music, and optional AI translation of the lyrics into your interface language.

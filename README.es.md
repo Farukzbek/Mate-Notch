@@ -57,7 +57,7 @@
 - **Copia de seguridad de ajustes:** Exportar e importar desde Ajustes › General.
 - **Pestaña Notas:** Un bloc de notas de una línea en el notch. Haz clic en una nota para copiarla, o envíala (o todas) a la app Notas.
 - **Mezclador de audio:** Ajusta el volumen de cada app que reproduce sonido con canales verticales; un clic en el icono silencia esa app. Se recuerdan los niveles.
-- **Espejo de cámara:** Usa tu cámara como espejo, haz fotos (se guardan en el Escritorio, el portapapeles y el estante) y convierte todo el borde de la pantalla en una luz suave con nivel, grosor y color ajustables (blanco, amarillo, azul); mientras está encendida, el brillo sube al máximo y después vuelve al anterior. La cámara solo funciona con la pestaña abierta.
+- **Espejo de cámara:** Usa tu cámara como espejo, haz fotos (se guardan en el Escritorio, el portapapeles y el estante) y enciende una luz con nivel, grosor y color ajustables (blanco, amarillo, azul): puede brillar todo el borde de la pantalla o el propio notch; mientras está encendida, el brillo sube al máximo y después vuelve al anterior. La cámara solo funciona con la pestaña abierta.
 - **Pestaña Atajos:** Fija Atajos de Apple con tus propios iconos y colores y ejecútalos con un clic.
 - **Guía interactiva:** Tras la configuración, una guía paso a paso resalta cada función en el notch; se reinicia cuando quieras desde el icono de la barra de menús.
 - **Más música:** Un temporizador de sueño (detener tras 15–90 min o al acabar la canción), un corazón para marcar la canción como favorita en Apple Music y traducción opcional de la letra con IA al idioma de la interfaz.

@@ -1,8 +1,8 @@
 import AppKit
 import SwiftUI
 
-// MARK: - Ayna ışığı: ekranın tüm çerçevesi yumuşak bir ışık paneline dönüşür.
-// Işık açıkken yerleşik ekranın parlaklığı sona kaldırılır; ışık kapanınca eski değerine döner.
+// MARK: - Ayna ışığı, iki seçenek: ekranın tüm çerçevesi ("screen") ya da notch'un kendisi ("notch") yumuşak bir ışık olur.
+// İki seçenekte de ışık açıkken yerleşik ekranın parlaklığı sona kaldırılır; ışık kapanınca eski değerine döner.
 
 final class ScreenLight {
     static let shared = ScreenLight()
@@ -10,9 +10,17 @@ final class ScreenLight {
     private var savedBrightness: Float?
     private var on = false
 
-    func set(_ value: Bool) { value ? show() : hide() }
+    /// `value`: ışık açık mı; `frame`: ekran çerçevesi mi yansın (notch seçeneğinde yalnızca parlaklık yükselir).
+    func set(_ value: Bool, frame: Bool) {
+        guard value else { hide(); return }
+        if savedBrightness == nil, let b = HUDService.readBrightness() {
+            HUDService.shared.muteBrightness()
+            if HUDService.setBrightness(1) { savedBrightness = b }
+        }
+        frame ? showFrame() : hideFrame()
+    }
 
-    private func show() {
+    private func showFrame() {
         guard !on else { return }
         on = true
         let frame = NotchState.shared.geometry.screenFrame
@@ -31,16 +39,16 @@ final class ScreenLight {
         panel?.setFrame(frame, display: true)
         panel?.orderFrontRegardless()
         NSAnimationContext.runAnimationGroup { $0.duration = 0.3; panel?.animator().alphaValue = 1 }
-        if savedBrightness == nil, let b = HUDService.readBrightness() {
-            HUDService.shared.muteBrightness()
-            if HUDService.setBrightness(1) { savedBrightness = b }
-        }
     }
 
     func hide() {
+        restoreBrightness()
+        hideFrame()
+    }
+
+    private func hideFrame() {
         guard on else { return }
         on = false
-        restoreBrightness()
         guard let p = panel else { return }
         NSAnimationContext.runAnimationGroup({ $0.duration = 0.25; p.animator().alphaValue = 0 }) { [weak self] in
             if self?.on == false { p.orderOut(nil) }
@@ -82,5 +90,27 @@ struct ScreenLightView: View {
         .opacity(0.2 + 0.8 * level)
         .ignoresSafeArea()
         .allowsHitTesting(false)
+    }
+}
+
+/// "Notch ışığı" seçeneğinin durumu: notch'un arka planı ve üst/alt çubuklar buna göre boyanır.
+struct NotchLight: DynamicProperty {
+    @ObservedObject var mirror = MirrorService.shared
+    @ObservedObject var state = NotchState.shared
+    @AppStorage("mirrorLight") var light = false
+    @AppStorage("mirrorLightMode") var mode = "screen"       // screen: ekran çerçevesi, notch: notch'un kendisi
+    @AppStorage("mirrorLightLevel") var level = 1.0
+    @AppStorage("mirrorLightColor") var color = "white"
+
+    var lit: Bool { light && mode == "notch" && state.isOpen && state.tab == .mirror && mirror.state == .running }
+    var tint: Color { ScreenLightView.tint(color) }
+    var strength: Double { 0.35 + 0.65 * level }
+}
+
+/// Işıklı notch üzerinde beyaz simgeler görünmez: renkleri ters çevirir (görünüm kimliği değişmeden).
+struct OnNotchLight: ViewModifier {
+    var light = NotchLight()
+    func body(content: Content) -> some View {
+        content.contrast(light.lit ? -1 : 1).hueRotation(.degrees(light.lit ? 180 : 0))
     }
 }
