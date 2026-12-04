@@ -80,12 +80,28 @@ final class BluetoothService {
         return (name, t == kAudioDeviceTransportTypeBluetooth || t == kAudioDeviceTransportTypeBluetoothLE)
     }
 
+    /// Çıkış aygıtı kulaklıksa gösterilecek simge; hoparlör, ekran vb. ise nil. (Ses göstergesi için.)
+    static func headphoneIcon(_ dev: AudioObjectID) -> String? {
+        guard let (name, isBT) = nameAndTransport(dev) else { return nil }
+        if let c = customIcon(name) { return c == "speaker" ? nil : c }      // kullanıcının bu aygıt için seçtiği
+        let n = name.lowercased()
+        func has(_ words: [String]) -> Bool { words.contains { n.contains($0) } }
+        if has(["speaker", "hoparlör", "soundbar", "homepod", "boombox", "beats pill", "jbl flip", "jbl charge", "jbl go"]) { return nil }
+        if isBT || has(["headphone", "headset", "kulaklık", "earphone", "earpods", "airpods", "buds"]) { return icon(for: name) }
+        // Dahili kulaklık girişi: veri kaynağı "hdpn"
+        var source = UInt32(0); var size = UInt32(4)
+        var a = AudioObjectPropertyAddress(mSelector: kAudioDevicePropertyDataSource, mScope: kAudioObjectPropertyScopeOutput, mElement: kAudioObjectPropertyElementMain)
+        return AudioObjectGetPropertyData(dev, &a, 0, nil, &size, &source) == 0 && source == 0x6864_706E ? "headphones" : nil
+    }
+
     static func icon(for name: String) -> String {
+        if let c = customIcon(name) { return c == "speaker" ? "hifispeaker.fill" : c }
         let n = name.lowercased()
         if n.contains("airpods max") { return "airpodsmax" }
         if n.contains("airpods pro") { return "airpods.pro" }
         if n.contains("airpods") { return "airpods" }
         if n.contains("beats") { return "beats.headphones" }
+        if n.contains("buds") { return "earbuds" }
         return "headphones"
     }
 

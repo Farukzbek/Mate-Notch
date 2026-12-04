@@ -43,7 +43,7 @@
 - **Cache cleaner:** Lists unneeded cache and log files and what each belongs to; nothing is deleted without your confirmation.
 - **Auto-update:** Checks GitHub Releases for new versions, verifies them (SHA-256 + signature) and updates itself (can be turned off in Settings).
 - **Everyday use:** An Apple **Shortcuts** button, a **Join** button and a 5-minute alert for meetings with a link (Zoom, Meet, Teams…), **Pomodoro** (25/5, 15 every 4th break), an audio output picker, and automatic shelf clean-up after a chosen number of days.
-- **Volume & brightness indicator:** A sleek indicator in the notch instead of macOS's square overlay (with Accessibility access the system overlay is hidden); style, size, colour, duration and key step are adjustable.
+- **Volume & brightness indicator:** A sleek indicator in the notch instead of macOS's square overlay (with Accessibility access the system overlay is hidden); style, size, colour, duration and key step are adjustable. Volume keys step in clean multiples and mute fully at zero. With headphones connected the indicator shows a headphone icon, which you can pick yourself for non-Apple headphones.
 - **Focus and weather:** A moon icon while a Focus is on; the weather for your chosen city (°C/°F) on Home, with no location access.
 - **Batteries and alerts:** Mac, headphone, mouse and keyboard batteries; a two-stage low-battery alert; a banner when headphones connect.
 - **Permission wizard and feature tour:** On first launch you choose a language, grant permissions and try each feature one by one or skip; reopen it later from the menu. A **What's New** window appears after an update.

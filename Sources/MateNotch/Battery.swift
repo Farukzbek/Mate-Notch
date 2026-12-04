@@ -54,7 +54,7 @@ final class DeviceBatteryService: ObservableObject {
 
     static func icon(forName name: String, minorType: String?) -> String {
         let n = name.lowercased(), t = (minorType ?? "").lowercased()
-        if n.contains("airpods") || n.contains("beats") { return BluetoothService.icon(for: name) }
+        if n.contains("airpods") || n.contains("beats") || BluetoothService.customIcon(name) != nil { return BluetoothService.icon(for: name) }
         if t.contains("mouse") || n.contains("mouse") { return "magicmouse" }
         if t.contains("keyboard") || n.contains("keyboard") { return "keyboard" }
         if t.contains("trackpad") || n.contains("trackpad") { return "trackpad" }

@@ -66,6 +66,7 @@ while i < end:
         joined = "\n".join(block)
         tm = re.search(r'Text\("((?:\\.|[^"\\])*)"\)', joined)
         if "Slider(" in joined and tm: kind, title = "HStack", tm.group(1)
+    if s.startswith("HeadphoneIconRow()"): kind, title = "Custom", "Kulaklık simgesi"     # özel görünümlü satır
     if not (section and kind and title):
         i += 1; continue
     # ifadenin bittiği satırı bul

@@ -43,7 +43,7 @@
 - **Limpiador de caché:** Enumera archivos de caché y registro innecesarios con lo que les corresponde; no se elimina nada sin tu aprobación.
 - **Actualización automática:** Comprueba GitHub Releases, verifica (SHA-256 + firma) y se actualiza solo (se puede desactivar en Ajustes).
 - **Uso diario:** Un botón de **Atajos** de Apple, un botón **Unirse** y un aviso 5 minutos antes en reuniones con enlace (Zoom, Meet, Teams…), **Pomodoro** (25/5, 15 cada 4.º descanso), selector de salida de audio y vaciado automático del estante tras los días que elijas.
-- **Indicador de volumen y brillo:** Un indicador elegante en el notch en lugar del recuadro de macOS (con acceso a Accesibilidad se oculta el del sistema); estilo, tamaño, color, duración y paso de tecla ajustables.
+- **Indicador de volumen y brillo:** Un indicador elegante en el notch en lugar del recuadro de macOS (con acceso a Accesibilidad se oculta el del sistema); estilo, tamaño, color, duración y paso de tecla ajustables. Las teclas de volumen avanzan en múltiplos del paso y silencian por completo en cero. Con auriculares conectados se muestra un icono de auriculares, que puedes elegir si no son de Apple.
 - **Baterías y avisos:** Baterías de Mac, auriculares, ratón y teclado; aviso de batería baja en dos fases; un banner cuando se conectan auriculares.
 - **Enfoque y tiempo:** Un icono de luna mientras hay un Enfoque activo; el tiempo de la ciudad que elijas (°C/°F) en Inicio, sin acceder a tu ubicación.
 - **Asistente de permisos y recorrido de funciones:** En el primer inicio eliges idioma, concedes permisos y pruebas cada función una a una u omites; se puede reabrir desde el menú. Tras una actualización aparece una ventana de **Novedades**.

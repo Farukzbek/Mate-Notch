@@ -1486,6 +1486,7 @@ struct SettingsView: View {
                 }.srow("hud/Gösterge rengi")
                 .collapsesNotch()
                 .onChange(of: hudTint) { _, _ in NotchController.shared.showCollapsedResult(); HUDService.shared.preview(.volume) }
+                HeadphoneIconRow().srow("hud/Kulaklık simgesi")
                 HStack {
                     Text("Gösterge süresi")
                     Slider(value: $hudDuration, in: 0.8...4, step: 0.1)

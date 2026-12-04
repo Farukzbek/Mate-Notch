@@ -33,6 +33,7 @@ final class HUDService: ObservableObject {
     @Published var kind: Kind = .volume
     @Published var level: Double = 0          // 0...1
     @Published var muted = false
+    @Published var headphone: String?         // ses çıkışı kulaklıksa onun simgesi
     @Published var visible = false
     @Published var keyboardAvailable = false
     @Published var hideStatus = ""            // "sistem göstergesini gizle" durumu / uyarısı
@@ -76,6 +77,10 @@ final class HUDService: ObservableObject {
         if kind != k { kind = k }
         if abs(self.level - lv) >= 0.002 { self.level = lv }
         if self.muted != muted { self.muted = muted }
+        if k == .volume {
+            let h = BluetoothService.headphoneIcon(Self.defaultOutput())
+            if headphone != h { headphone = h }
+        }
         if !visible { withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) { visible = true } }
         BuddyService.shared.hudReact(k, level: lv, muted: muted)
         hideWork?.cancel()
@@ -367,6 +372,19 @@ final class SystemKeys {
         }
     }
 
+    /// Bir sonraki (ya da önceki) adım katı. Aygıtlar yazılan değeri küçük bir sapmayla geri verdiği için
+    /// (ör. %55 yerine %55,1) bir kata çok yakın değer o katın kendisi sayılır.
+    static func snapped(_ v: Float, step: Float, up: Bool) -> Float {
+        let units = v / step
+        let near = units.rounded()
+        let tolerance = min(0.009, step * 0.45) / step
+        let target: Float
+        if abs(units - near) <= tolerance { target = near + (up ? 1 : -1) }
+        else { target = up ? units.rounded(.up) : units.rounded(.down) }
+        let r = min(1, max(0, target * step))
+        return r < 0.004 ? 0 : r
+    }
+
     private func changeVolume(_ dev: AudioObjectID, key: Int, step: Float) {
         var mute = HUDService.readMute(dev)
         var vol = HUDService.readVolume(dev) ?? 0
@@ -380,11 +398,16 @@ final class SystemKeys {
             var f = Float32(min(1, max(0, v)))
             AudioObjectSetPropertyData(dev, &a, 0, nil, UInt32(MemoryLayout<Float32>.size), &f)
         }
-        if key == 7 { mute.toggle(); set(kAudioDevicePropertyMute, mute ? 1 : 0) }
-        else {
-            if mute { mute = false; set(kAudioDevicePropertyMute, 0) }
-            vol = key == 0 ? vol + step : vol - step
-            vol = min(1, max(0, vol)); setVol(vol)
+        if key == 7 {
+            mute = vol <= 0 ? true : !mute                        // ses zaten sıfırsa "sesi aç" sızıntıyı geri getirmesin
+            set(kAudioDevicePropertyMute, mute ? 1 : 0)
+        } else {
+            vol = Self.snapped(vol, step: step, up: key == 0)      // adımın katlarına oturur: %54 → 55 ya da 50
+            setVol(vol)
+            // macOS gibi: sıfıra inince aygıtı sessize de al. Yalnızca ses düzeyini 0 yapmak hoparlör ve
+            // kulaklıklarda hafif sesin duyulmaya devam etmesine yol açıyordu.
+            mute = vol == 0
+            set(kAudioDevicePropertyMute, mute ? 1 : 0)
         }
         HUDService.shared.show(.volume, level: Double(vol), muted: mute)
     }
@@ -407,6 +430,7 @@ struct HUDBanner: View {
     var icon: String {
         switch hud.kind {
         case .volume:
+            if let h = hud.headphone { return hud.muted || hud.level <= 0.001 ? "headphones.slash" : h }   // kulaklık bağlı
             if hud.muted || hud.level <= 0.001 { return "speaker.slash.fill" }
             return hud.level < 0.34 ? "speaker.wave.1.fill" : (hud.level < 0.67 ? "speaker.wave.2.fill" : "speaker.wave.3.fill")
         case .brightness: return hud.level < 0.5 ? "sun.min.fill" : "sun.max.fill"

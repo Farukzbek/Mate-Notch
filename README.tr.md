@@ -52,7 +52,7 @@
 <p align="center"><img src="docs/buddy.gif" width="440" alt="Maskot kopyalanan metni alıyor"></p>
 
 - **Diller:** Türkçe, İngilizce, Almanca, İspanyolca, Fransızca ve Brezilya Portekizcesi (Ayarlar › Davranış ve sekmeler › Dil ya da kenar çubuğunun altındaki 🌐 düğmesi).
-- **Ses ve parlaklık göstergesi:** macOS'un ortadaki karesi yerine notch'ta şık bir gösterge (Erişilebilirlik izniyle sistem göstergesi gizlenir); stil, süre ve tuş adımı ayarlanır.
+- **Ses ve parlaklık göstergesi:** macOS'un ortadaki karesi yerine notch'ta şık bir gösterge (Erişilebilirlik izniyle sistem göstergesi gizlenir); stil, süre ve tuş adımı ayarlanır. Ses tuşları adımın katlarına oturur ve sıfırda sesi tamamen kapatır. Kulaklık takılıyken göstergede kulaklık simgesi çıkar; Apple dışı kulaklıkların simgesini kendin seçebilirsin.
 - **Ayarları yedekle:** Ayarlar › Genel'den dışa/içe aktar.
 - **Zamanlayıcı, sistem durumu (CPU / bellek / disk), uyanık tut, takvimde sıradaki etkinlik.**
 - **Görünüm:** Siyah, düz renk, albüm rengi veya **Liquid Glass** (yoğunluk ve cam tipi ayarlı); açık/kapalı boyut, açılma alanı ve gecikmeleri ayarlanabilir.
