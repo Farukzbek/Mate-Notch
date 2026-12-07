@@ -199,15 +199,7 @@ struct CollapsedContent: View {
         case .focus:
             Image(systemName: "moon.fill").foregroundStyle(.purple).font(.system(size: 13, weight: .semibold))
         case .music:
-            Group {
-                if showArtwork, let a = media.artwork {
-                    Image(nsImage: a).resizable().scaledToFill()
-                } else {
-                    ZStack { Color.white.opacity(0.12); Image(systemName: "music.note").font(.system(size: 11)) }
-                }
-            }
-            .frame(width: 22, height: 22)
-            .clipShape(RoundedRectangle(cornerRadius: 6))
+            SwapArtwork(image: showArtwork ? media.artwork : nil, side: 22, radius: 6, style: .flip, noteSize: 11)
         case .record:
             Image(systemName: "record.circle.fill").foregroundStyle(.red).font(.system(size: 14, weight: .semibold))
         case .timer:
@@ -453,16 +445,9 @@ struct MediaCard: View {
         if let t = media.track {
             HStack(alignment: .top, spacing: 16) {
                 if showArtwork {
-                Group {
-                    if let a = media.artwork {
-                        Image(nsImage: a).resizable().scaledToFill()
-                    } else {
-                        ZStack { Color.white.opacity(0.1); Image(systemName: "music.note").font(.title) }
-                    }
-                }
-                .frame(width: 128, height: 128)
-                .clipShape(RoundedRectangle(cornerRadius: 14))
+                SwapArtwork(image: media.artwork, side: 128, radius: 14, style: .dim, noteSize: 28)
                 .shadow(color: media.accent.opacity(0.5), radius: 14, y: 4)
+                .animation(.easeInOut(duration: 0.6), value: media.accent)
                 .scaleEffect(media.isPlaying ? 1 : 0.92)
                 .animation(.spring(response: 0.4, dampingFraction: 0.7), value: media.isPlaying)
                 .overlay(alignment: .bottom) {
@@ -1920,6 +1905,53 @@ struct LyricRail: View {
     }
 }
 
+/// Şarkı değişince kapak geçişi: `flip` kendi ekseninde dönerek (kapalı notch), `dim` kararıp yenisiyle açılarak (açık notch).
+struct SwapArtwork: View {
+    enum Style { case flip, dim }
+    let image: NSImage?
+    let side: CGFloat
+    let radius: CGFloat
+    let style: Style
+    let noteSize: CGFloat
+
+    @State private var shown: NSImage?
+    @State private var started = false
+    @State private var angle = 0.0
+    @State private var dark = 0.0
+
+    var body: some View {
+        Group {
+            if let a = started ? shown : image {
+                Image(nsImage: a).resizable().scaledToFill()
+            } else {
+                ZStack { Color.white.opacity(0.1); Image(systemName: "music.note").font(.system(size: noteSize)) }
+            }
+        }
+        .frame(width: side, height: side)
+        .overlay(Color.black.opacity(dark))
+        .clipShape(RoundedRectangle(cornerRadius: radius))
+        .rotation3DEffect(.degrees(angle), axis: (x: 0, y: 1, z: 0), perspective: 0.5)
+        .task(id: image.map { ObjectIdentifier($0) }) { await swap() }
+    }
+
+    @MainActor private func swap() async {
+        guard started else { shown = image; started = true; return }     // ilk görünüşte canlandırma yok
+        guard shown !== image else {                                     // yarıda kalan geçişi toparla
+            withAnimation(.easeOut(duration: 0.2)) { angle = 0; dark = 0 }
+            return
+        }
+        let out = style == .flip ? 0.22 : 0.28
+        withAnimation(.easeIn(duration: out)) { if style == .flip { angle = 90 } else { dark = 1 } }
+        do { try await Task.sleep(nanoseconds: UInt64(out * 1_000_000_000)) } catch { return }
+        shown = image
+        if style == .flip {
+            angle = -90
+            do { try await Task.sleep(nanoseconds: 20_000_000) } catch { return }
+        }
+        withAnimation(.easeOut(duration: style == .flip ? 0.28 : 0.42)) { angle = 0; dark = 0 }
+    }
+}
+
 /// Menü öğesi + kapanış (blok).
 final class ActionItem: NSMenuItem {
     private let block: () -> Void
@@ -2031,9 +2063,14 @@ struct SyncAdjust: View {
     @ObservedObject var lyrics = LyricsService.shared
     @AppStorage(Pref.lyricsEnabled) var on = false
 
-    private var shown: Bool { if on, case .synced = lyrics.state { return true } else { return false } }
+    // Şarkı değişirken (sözler yüklenirken) kapsül yerinde kalır; yeni şarkıda eşzamanlı söz yoksa yavaşça kaybolur
+    private var shown: Bool { on && lyrics.keepSyncControls }
 
     var body: some View {
+        Group { capsule }.animation(.easeInOut(duration: 0.7), value: shown)
+    }
+
+    @ViewBuilder private var capsule: some View {
         if shown {
             HStack(spacing: 0) {
                 Button { lyrics.adjust(by: -0.25) } label: { Image(systemName: "minus").frame(width: width == nil ? 16 : nil, height: width == nil ? 18 : 24).frame(maxWidth: width == nil ? nil : .infinity).contentShape(Rectangle()) }

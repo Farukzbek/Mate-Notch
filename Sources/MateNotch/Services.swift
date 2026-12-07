@@ -126,7 +126,7 @@ final class MediaService: ObservableObject {
         if key != lastKey {
             lastKey = key
             refreshLiked()
-            artwork = nil
+            // Eski kapak yenisi gelene kadar kalır (SwapArtwork geçişi canlandırır); araya boş simge girmez
             loadArtwork(t, url: art, key: key)
         }
     }
