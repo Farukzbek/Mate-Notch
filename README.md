@@ -59,6 +59,7 @@
 - **Audio mixer:** Set the volume of every app that is playing sound with vertical channels; click an icon to mute that app. Levels are remembered.
 - **Camera mirror:** Use your camera as a mirror, take photos (saved to the Desktop, clipboard and shelf) and switch on a light with adjustable level, thickness and colour (white, yellow, blue) — either the whole screen edge or the notch itself; screen brightness goes to maximum while it is on and returns afterwards. The camera only runs while the tab is open.
 - **Shortcuts tab:** Pin Apple Shortcuts with your own icons and colours and run them with one click.
+- **Lights tab (Nowlight):** If you run a [Nowlight](https://github.com/Farukzbek/Nowlight) bridge at home, switch your lights from the notch, and arrange and resize the buttons on a dotted grid. Off by default.
 - **Interactive guide:** After setup a step-by-step guide spotlights each feature in the notch; restart it any time from the menu bar icon.
 - **More music:** A sleep timer (stop after 15–90 min or when the song ends), a heart to like the song in Apple Music, and optional AI translation of the lyrics into your interface language.
 - **Shelf tools:** Real preview thumbnails; click to select, press Space for the macOS Quick Look panel (← → to browse). Right-click an image to convert it (PNG, JPEG, HEIC, TIFF), shrink it or mark it up with arrows, boxes, a pen, a highlighter or a black redaction box.

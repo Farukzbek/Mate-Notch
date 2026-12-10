@@ -53,6 +53,8 @@ cat > "$APP/Contents/Info.plist" <<EOT
   <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
   <key>LSUIElement</key><true/>
   <key>NSHumanReadableCopyright</key><string>© 2026 Mate Studios</string>
+  <key>NSLocalNetworkUsageDescription</key><string>Işıklar sekmesinin ev ağındaki Nowlight köprüsüne bağlanabilmesi için.</string>
+  <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
   <key>NSAppleEventsUsageDescription</key><string>Mate Notch, Apple Music ve Spotify'ı kontrol etmek için gerekli.</string>
   <key>NSDesktopFolderUsageDescription</key><string>Ekran görüntülerini ve kayıtları Masaüstü'ne kaydetmek için.</string>
   <key>NSBluetoothAlwaysUsageDescription</key><string>Bağlı Bluetooth cihazlarının (kulaklık, fare, klavye) pil seviyesini göstermek için.</string>
@@ -67,6 +69,7 @@ EOT
 xcrun xcstringstool compile Resources/Localizable.xcstrings --output-directory "$APP/Contents/Resources"
 mkdir -p "$APP/Contents/Resources/en.lproj"
 cat > "$APP/Contents/Resources/en.lproj/InfoPlist.strings" <<'EOS'
+"NSLocalNetworkUsageDescription" = "So the Lights tab can reach the Nowlight bridge on your home network.";
 "NSAppleEventsUsageDescription" = "Mate Notch needs this to control Apple Music and Spotify.";
 "NSDesktopFolderUsageDescription" = "To save screenshots and recordings to your Desktop.";
 "NSBluetoothAlwaysUsageDescription" = "To show the battery level of connected Bluetooth devices (headphones, mouse, keyboard).";
@@ -78,6 +81,7 @@ cat > "$APP/Contents/Resources/en.lproj/InfoPlist.strings" <<'EOS'
 EOS
 mkdir -p "$APP/Contents/Resources/de.lproj" "$APP/Contents/Resources/es.lproj" "$APP/Contents/Resources/fr.lproj" "$APP/Contents/Resources/pt-BR.lproj"
 cat > "$APP/Contents/Resources/de.lproj/InfoPlist.strings" <<'EOS'
+"NSLocalNetworkUsageDescription" = "Damit der Tab „Lichter“ die Nowlight-Bridge in deinem Heimnetz erreicht.";
 "NSAppleEventsUsageDescription" = "Mate Notch benötigt dies, um Apple Music und Spotify zu steuern.";
 "NSDesktopFolderUsageDescription" = "Um Bildschirmfotos und Aufnahmen auf deinem Schreibtisch zu sichern.";
 "NSBluetoothAlwaysUsageDescription" = "Um den Akkustand verbundener Bluetooth-Geräte (Kopfhörer, Maus, Tastatur) anzuzeigen.";
@@ -88,6 +92,7 @@ cat > "$APP/Contents/Resources/de.lproj/InfoPlist.strings" <<'EOS'
 "NSAudioCaptureUsageDescription" = "Der Audio-Mixer verarbeitet den Ton der gewählten App, um deren Lautstärke zu ändern. Nichts wird aufgezeichnet oder irgendwohin gesendet.";
 EOS
 cat > "$APP/Contents/Resources/es.lproj/InfoPlist.strings" <<'EOS'
+"NSLocalNetworkUsageDescription" = "Para que la pestaña Luces pueda conectar con el puente Nowlight de tu red doméstica.";
 "NSAppleEventsUsageDescription" = "Mate Notch lo necesita para controlar Apple Music y Spotify.";
 "NSDesktopFolderUsageDescription" = "Para guardar capturas y grabaciones en tu Escritorio.";
 "NSBluetoothAlwaysUsageDescription" = "Para mostrar el nivel de batería de los dispositivos Bluetooth conectados (auriculares, ratón, teclado).";
@@ -98,6 +103,7 @@ cat > "$APP/Contents/Resources/es.lproj/InfoPlist.strings" <<'EOS'
 "NSAudioCaptureUsageDescription" = "El mezclador de audio procesa el sonido de la app que elijas para cambiar su volumen. No se graba ni se envía nada.";
 EOS
 cat > "$APP/Contents/Resources/fr.lproj/InfoPlist.strings" <<'EOS'
+"NSLocalNetworkUsageDescription" = "Pour que l’onglet Lumières puisse joindre le pont Nowlight de votre réseau domestique.";
 "NSAppleEventsUsageDescription" = "Mate Notch en a besoin pour contrôler Apple Music et Spotify.";
 "NSDesktopFolderUsageDescription" = "Pour enregistrer les captures et enregistrements sur votre Bureau.";
 "NSBluetoothAlwaysUsageDescription" = "Pour afficher le niveau de batterie des appareils Bluetooth connectés (casque, souris, clavier).";
@@ -108,6 +114,7 @@ cat > "$APP/Contents/Resources/fr.lproj/InfoPlist.strings" <<'EOS'
 "NSAudioCaptureUsageDescription" = "Le mixeur audio traite le son de l'app choisie pour changer son volume. Rien n'est enregistré ni envoyé.";
 EOS
 cat > "$APP/Contents/Resources/pt-BR.lproj/InfoPlist.strings" <<'EOS'
+"NSLocalNetworkUsageDescription" = "Para que a aba Luzes alcance a ponte Nowlight na sua rede doméstica.";
 "NSAppleEventsUsageDescription" = "O Mate Notch precisa disto para controlar o Apple Music e o Spotify.";
 "NSDesktopFolderUsageDescription" = "Para salvar capturas de tela e gravações na sua Mesa.";
 "NSBluetoothAlwaysUsageDescription" = "Para mostrar o nível de bateria de dispositivos Bluetooth conectados (fones, mouse, teclado).";

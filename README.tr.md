@@ -60,6 +60,7 @@
 - **Ses mikseri:** Ses çalan her uygulamanın seviyesini dikey kanallarla ayrı ayarla; simgeye tıklayınca o uygulamayı sustur. Seviyeler hatırlanır.
 - **Kamera aynası:** Kameranı ayna gibi kullan, fotoğraf çek (Masaüstü, pano ve rafa kaydedilir) ve seviyesi, kalınlığı ve rengi (beyaz, sarı, mavi) ayarlanabilen ışığı aç; ister ekranın tüm çerçevesi ister notch'un kendisi ışık olsun; ışık açıkken ekran parlaklığı sona çıkar, kapanınca eski hâline döner. Kamera yalnızca sekme açıkken çalışır.
 - **Kestirmeler sekmesi:** Apple Kestirmeler'i kendi simge ve renklerinle sabitle, tek tıkla çalıştır.
+- **Işıklar sekmesi (Nowlight):** Evinde [Nowlight](https://github.com/Farukzbek/Nowlight) köprüsü varsa ışıklarını notch'tan aç/kapat; düğmeleri noktalı ızgarada istediğin yere taşı ve boyutlandır. Varsayılan olarak kapalıdır.
 - **Etkileşimli rehber:** Kurulumdan sonra adım adım bir rehber her özelliği notch'ta ışık karesiyle gösterir; menü çubuğu simgesinden istediğin zaman yeniden başlatılır.
 - **Müzikte ekstralar:** Uyku zamanlayıcısı (15–90 dk sonra ya da şarkı bitince durdur), Apple Music'te şarkıyı beğenme kalbi ve sözlerin arayüz diline yapay zekayla isteğe bağlı çevirisi.
 - **Raf araçları:** Gerçek önizleme küçük resimleri; tıklayıp seç, Boşluk'a basınca macOS Hızlı Bakış paneli açılır (← → ile gezin). Resme sağ tıkla: dönüştür (PNG, JPEG, HEIC, TIFF), küçült ya da ok, kutu, kalem, vurgu ve siyah kutuyla işaretle.

@@ -74,6 +74,7 @@ enum SettingsIndex {
         SettingRowItem(key: "tabs/Ses mikseri", section: "tabs", title: "Ses mikseri", search: "Ses mikseri Audio mixer Audio-Mixer Mezclador de audio Mixeur audio Mixer de áudio "),
         SettingRowItem(key: "tabs/Kamera aynası", section: "tabs", title: "Kamera aynası", search: "Kamera aynası Camera mirror Kameraspiegel Espejo de cámara Miroir caméra Espelho da câmera "),
         SettingRowItem(key: "tabs/Kestirmeler sekmesi", section: "tabs", title: "Kestirmeler sekmesi", search: "Kestirmeler sekmesi Shortcuts tab Kurzbefehle-Tab Pestaña Atajos Onglet Raccourcis Aba Atalhos "),
+        SettingRowItem(key: "tabs/Nowlight ışıkları", section: "tabs", title: "Nowlight ışıkları", search: "Nowlight ışıkları Nowlight lights Nowlight-Lichter Luces Nowlight Lumières Nowlight Luzes Nowlight "),
         SettingRowItem(key: "tabs/Ağ hızı birimi", section: "tabs", title: "Ağ hızı birimi", search: "Ağ hızı birimi Network speed unit Einheit der Netzwerkgeschwindigkeit Unidad de velocidad de red Unité de vitesse réseau Unidade da velocidade de rede "),
     ]
 }

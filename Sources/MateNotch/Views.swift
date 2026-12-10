@@ -328,11 +328,12 @@ struct OpenContent: View {
     @AppStorage("showMixer") var showMixer = true
     @AppStorage("showMirror") var showMirror = true
     @AppStorage("showShortcutsTab") var showShortcutsTab = true
+    @AppStorage("showNowlight") var showNowlight = false
     @AppStorage(Pref.headerDeviceBattery) var headerDeviceBattery = true
     @ObservedObject var deviceBattery = DeviceBatteryService.shared
     @AppStorage(Pref.uiScale) var uiScale = 1.0
 
-    var tabs: [Tab] { _ = (showShelf, showClipboard, showTimer, showStats, showAI, showNotes, showMixer, showMirror, showShortcutsTab); return Tab.visible().filter { $0 != .ai && $0 != .batteries && !Tab.bottomTabs.contains($0) } }
+    var tabs: [Tab] { _ = (showShelf, showClipboard, showTimer, showStats, showAI, showNotes, showMixer, showMirror, showShortcutsTab, showNowlight); return Tab.visible().filter { $0 != .ai && $0 != .batteries && !Tab.bottomTabs.contains($0) } }
 
     var body: some View {
         let g = state.geometry
@@ -349,6 +350,7 @@ struct OpenContent: View {
                 .guideTarget("tabs")
                 Spacer(minLength: g.hasNotch ? (g.notchWidth + 8) / CGFloat(uiScale) : 12)
                 HStack(spacing: 10) {
+                    if state.tab == .lights { NowlightEditButton() }
                     if showAI {
                         Button { withAnimation(.snappy(duration: 0.25)) { state.tab = .ai } } label: {
                             Image(systemName: "sparkles")
@@ -380,6 +382,7 @@ struct OpenContent: View {
                 case .mixer: MixerView()
                 case .mirror: MirrorView()
                 case .shortcuts: ShortcutsTabView()
+                case .lights: NowlightTabView()
                 }
             }
             .padding(.horizontal, 28)
@@ -1252,6 +1255,7 @@ struct SettingsView: View {
     @AppStorage("showMixer") var showMixer = true
     @AppStorage("showMirror") var showMirror = true
     @AppStorage("showShortcutsTab") var showShortcutsTab = true
+    @AppStorage("showNowlight") var showNowlight = false
     @AppStorage(Pref.showAI) var showAI = true
     @AppStorage("netUnit") var netUnit = "bits"
     @AppStorage("clock1") var clock1 = ""
@@ -1639,6 +1643,8 @@ struct SettingsView: View {
                 }
                 Toggle("Kamera aynası", isOn: $showMirror).srow("tabs/Kamera aynası")
                 Toggle("Kestirmeler sekmesi", isOn: $showShortcutsTab).srow("tabs/Kestirmeler sekmesi")
+                Toggle("Nowlight ışıkları", isOn: $showNowlight).srow("tabs/Nowlight ışıkları")
+                if showNowlight { NowlightSettingsRows() }
                 Picker("Ağ hızı birimi", selection: $netUnit) {
                     Text("Mbps (bit, hız testleriyle aynı)").tag("bits")
                     Text("MB/s (bayt)").tag("bytes")

@@ -53,7 +53,7 @@ enum Loc {
 }
 
 enum Tab: String, CaseIterable, Identifiable {
-    case home, shelf, clipboard, timer, stats, ai, batteries, notes, mixer, mirror, shortcuts
+    case home, shelf, clipboard, timer, stats, ai, batteries, notes, mixer, mirror, shortcuts, lights
     var id: String { rawValue }
     var icon: String {
         switch self {
@@ -64,6 +64,7 @@ enum Tab: String, CaseIterable, Identifiable {
         case .mixer: return "slider.vertical.3"
         case .mirror: return "person.crop.square"
         case .shortcuts: return "square.grid.2x2.fill"
+        case .lights: return "lightbulb.fill"
         case .shelf: return "tray.full.fill"
         case .clipboard: return "doc.on.clipboard.fill"
         case .timer: return "timer"
@@ -79,6 +80,7 @@ enum Tab: String, CaseIterable, Identifiable {
         case .mixer: return L("Mikser")
         case .mirror: return L("Ayna")
         case .shortcuts: return L("Kestirmeler")
+        case .lights: return L("Işıklar")
         case .shelf: return L("Raf")
         case .clipboard: return L("Pano")
         case .timer: return L("Zamanlayıcı")
@@ -89,7 +91,7 @@ enum Tab: String, CaseIterable, Identifiable {
 
 extension Tab {
     /// Açık notchun alt çubuğunda gösterilen sekmeler (yeni eklenecek sekmeler de buraya).
-    static let bottomTabs: [Tab] = [.notes, .mixer, .mirror, .shortcuts]
+    static let bottomTabs: [Tab] = [.notes, .mixer, .mirror, .shortcuts, .lights]
     static func visible() -> [Tab] {
         let d = UserDefaults.standard
         return allCases.filter {
@@ -105,6 +107,7 @@ extension Tab {
             case .mixer: return d.object(forKey: "showMixer") as? Bool ?? true
             case .mirror: return d.object(forKey: "showMirror") as? Bool ?? true
             case .shortcuts: return ShortcutsService.available && (d.object(forKey: "showShortcutsTab") as? Bool ?? true)
+            case .lights: return d.bool(forKey: "showNowlight")      // Nowlight köprüsü olanlar için; varsayılan kapalı
             }
         }
     }
