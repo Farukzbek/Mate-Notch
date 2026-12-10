@@ -127,11 +127,58 @@ enum ShortcutsService {
     }
 
     static func run(_ name: String) {
-        let p = Process()
-        p.executableURL = URL(fileURLWithPath: "/usr/bin/shortcuts"); p.arguments = ["run", name]
-        p.standardOutput = Pipe(); p.standardError = Pipe()
-        try? p.run()
-        BannerService.shared.post(NotchBanner(icon: "bolt.fill", title: name, subtitle: L("Kısayol çalıştı"), tint: .yellow))
+        execute(name) { ok, error in
+            if ok { BannerService.shared.post(NotchBanner(icon: "bolt.fill", title: name, subtitle: L("Kısayol çalıştı"), tint: .yellow)) }
+            else { reportFailure(name, error) }
+        }
+    }
+
+    static func reportFailure(_ name: String, _ error: String) {
+        BannerService.shared.post(NotchBanner(icon: "exclamationmark.triangle.fill", title: name,
+                                              subtitle: error.isEmpty ? L("Kısayol çalışmadı") : error, tint: .orange))
+    }
+
+    /// Kısayolu çalıştırır. Ad yerine kimlik (UUID) verilir: `Process`, argümanlardaki ü, ş, ç gibi harfleri
+    /// ayrık biçime (u + ¨) çevirdiği için `shortcuts` adı bulamayıp "Kestirme bulunamadı" diyordu.
+    static func execute(_ name: String, done: @escaping (_ ok: Bool, _ error: String) -> Void) {
+        DispatchQueue.global(qos: .userInitiated).async {
+            guard let id = identifier(for: name) else {
+                DispatchQueue.main.async { done(false, L("Kısayol bulunamadı")) }
+                return
+            }
+            let p = Process(); let err = Pipe()
+            p.executableURL = URL(fileURLWithPath: "/usr/bin/shortcuts"); p.arguments = ["run", id]
+            p.standardInput = FileHandle.nullDevice; p.standardOutput = FileHandle.nullDevice; p.standardError = err
+            do { try p.run() } catch {
+                DispatchQueue.main.async { done(false, error.localizedDescription) }
+                return
+            }
+            let data = err.fileHandleForReading.readDataToEndOfFile()
+            p.waitUntilExit()
+            let message = (String(data: data, encoding: .utf8) ?? "")
+                .replacingOccurrences(of: "Error: ", with: "").trimmingCharacters(in: .whitespacesAndNewlines)
+            let ok = p.terminationStatus == 0
+            DispatchQueue.main.async { done(ok, message) }
+        }
+    }
+
+    private static func identifier(for name: String) -> String? {
+        let p = Process(); let pipe = Pipe()
+        p.executableURL = URL(fileURLWithPath: "/usr/bin/shortcuts"); p.arguments = ["list", "--show-identifiers"]
+        p.standardInput = FileHandle.nullDevice; p.standardOutput = pipe; p.standardError = FileHandle.nullDevice
+        guard (try? p.run()) != nil else { return nil }
+        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        p.waitUntilExit()
+        return parseIdentifier(String(data: data, encoding: .utf8) ?? "", name: name)
+    }
+
+    /// Satır biçimi: "Ad (UUID)". Swift'in metin karşılaştırması birleşik/ayrık yazımı eşit sayar.
+    static func parseIdentifier(_ list: String, name: String) -> String? {
+        for line in list.split(separator: "\n") where line.hasSuffix(")") {
+            guard let open = line.range(of: " (", options: .backwards), String(line[..<open.lowerBound]) == name else { continue }
+            return String(line[open.upperBound..<line.index(before: line.endIndex)])
+        }
+        return nil
     }
 
     static func showMenu() {

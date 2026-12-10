@@ -58,20 +58,11 @@ final class ShortcutTiles: ObservableObject {
     func run(_ t: ShortcutTile) {
         guard running == nil else { return }
         running = t.name
-        let p = Process()
-        p.executableURL = URL(fileURLWithPath: "/usr/bin/shortcuts"); p.arguments = ["run", t.name]
-        p.standardOutput = Pipe(); p.standardError = Pipe()
-        p.terminationHandler = { proc in
-            DispatchQueue.main.async {
-                self.running = nil
-                withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) { self.result[t.name] = proc.terminationStatus == 0 }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { withAnimation { self.result[t.name] = nil } }
-            }
-        }
-        do { try p.run() } catch {
-            running = nil
-            result[t.name] = false
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { self.result[t.name] = nil }
+        ShortcutsService.execute(t.name) { ok, error in
+            self.running = nil
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) { self.result[t.name] = ok }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { withAnimation { self.result[t.name] = nil } }
+            if !ok { ShortcutsService.reportFailure(t.name, error) }        // neden çalışmadığı notch'ta yazsın
         }
     }
 }
