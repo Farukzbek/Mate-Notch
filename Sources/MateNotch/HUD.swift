@@ -5,27 +5,7 @@ import CoreGraphics
 import ApplicationServices
 
 /// Ses / parlaklık / klavye aydınlatması değişikliklerini notch'ta gösterir.
-/// macOS'un KENDİLİĞİNDEN yaptığı değişimleri (boşta kalınca ekranı/klavye ışığını kısma, tuşa basınca eski seviyeye döndürme)
-/// tuşla elle yapılan değişimlerden ayırır; otomatik olanlar için gösterge çıkmaz.
-private struct AutoChangeFilter {
-    var preDim: Float?          // kısılmadan önceki seviye (otomatik kısma sürerken)
-
-    mutating func isAutomatic(from: Float, to: Float, maxManualJump: Float) -> Bool {
-        let idle = Float(CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: CGEventType(rawValue: ~0)!))
-        let delta = to - from
-        if delta < 0 {
-            // Boşta kalınca (tuş basışı olmadan) veya tek tuş adımından çok büyük düşüş → otomatik kısma
-            if idle >= 4 || -delta > maxManualJump { if preDim == nil { preDim = from }; return true }
-            return false
-        }
-        if let pre = preDim {                 // otomatik kısmadan sonra geri açılma
-            if to >= pre - 0.03 { preDim = nil }
-            return true
-        }
-        return delta > maxManualJump          // büyük sıçrama: geri yükleme
-    }
-}
-
+/// Parlaklık ve klavye ışığında macOS'un KENDİLİĞİNDEN yaptığı değişimler (ortam ışığı, boşta kısma), ayarı açılmadıkça gösterilmez.
 final class HUDService: ObservableObject {
     static let shared = HUDService()
     enum Kind { case volume, brightness, keyboard }
@@ -46,7 +26,6 @@ final class HUDService: ObservableObject {
     // Parlaklık/klavye: yavaş (otomatik parlaklık) kaymaları saymamak için "taban" değer
     private var brightBase: Float?, brightBaseAt = Date()
     private var kbBase: Float?, kbBaseAt = Date()
-    private var kbFilter = AutoChangeFilter()
 
     // MARK: Başlat
 
@@ -221,9 +200,9 @@ final class HUDService: ObservableObject {
         return unsafeBitCast(c.method(for: sel), to: F.self)(c, sel, min(1, max(0, v)), id)
     }
 
-    /// Parlaklığı az önce kullanıcı mı değiştirdi? Parlaklık tuşu (sistem tanımlı olay) ya da imleç Denetim Merkezi /
+    /// Parlaklığı ya da klavye ışığını az önce kullanıcı mı değiştirdi? İlgili tuş (sistem tanımlı olay) ya da imleç Denetim Merkezi /
     /// Sistem Ayarları'ndayken yapılan tıklama-sürükleme. İkisi de yoksa değişimi macOS kendiliğinden yapmıştır.
-    private static func userIsAdjustingBrightness() -> Bool {
+    private static func userIsAdjusting() -> Bool {
         func since(_ t: CGEventType) -> Double { CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: t) }
         if since(CGEventType(rawValue: 14)!) < 1.2 { return true }                       // NX_SYSDEFINED: medya / parlaklık tuşları
         guard min(since(.leftMouseDown), since(.leftMouseDragged), since(.leftMouseUp)) < 1.2,
@@ -250,7 +229,7 @@ final class HUDService: ObservableObject {
                 let showAuto = d.bool(forKey: Pref.hudBrightnessAuto)
                 if abs(b - base) >= (active ? 0.003 : 0.03) {
                     brightBase = b; brightBaseAt = now
-                    if showAuto || Self.userIsAdjustingBrightness() { show(.brightness, level: Double(b)) }
+                    if showAuto || Self.userIsAdjusting() { show(.brightness, level: Double(b)) }
                 } else if now.timeIntervalSince(brightBaseAt) > (showAuto ? 10 : 1.5) { brightBase = b; brightBaseAt = now }   // yavaş otomatik kayma birikerek görünsün
             }
         }
@@ -258,11 +237,11 @@ final class HUDService: ObservableObject {
             if kbBase == nil { kbBase = k; kbBaseAt = now }
             else if let base = kbBase {
                 let active = visible && kind == .keyboard
+                let showAuto = d.bool(forKey: Pref.hudKeyboardAuto)
                 if abs(k - base) >= (active ? 0.003 : 0.03) {
-                    let auto = kbFilter.isAutomatic(from: base, to: k, maxManualJump: 0.15)
                     kbBase = k; kbBaseAt = now
-                    if !auto { show(.keyboard, level: Double(k)) }
-                } else if now.timeIntervalSince(kbBaseAt) > 1.5 { kbBase = k; kbBaseAt = now }
+                    if showAuto || Self.userIsAdjusting() { show(.keyboard, level: Double(k)) }
+                } else if now.timeIntervalSince(kbBaseAt) > (showAuto ? 10 : 1.5) { kbBase = k; kbBaseAt = now }
             }
         }
     }

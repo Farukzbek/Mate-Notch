@@ -26,14 +26,23 @@ final class Nowlight: ObservableObject {
 
     /// Düzenleme modu: düğmelere basılmaz, yalnızca yerleri ve boyutları ayarlanır.
     @Published var editing = false { didSet { if editing != oldValue { NotchState.shared.inputFocused = editing } } }   // düzenlerken notch kapanmasın
-    @Published private(set) var layout: [String: TileRect] = (UserDefaults.standard.data(forKey: "nowlightLayout"))
-        .flatMap { try? JSONDecoder().decode([String: TileRect].self, from: $0) } ?? [:]
+    /// Sağda 3D oda (istenirse). Açıkken düğmeler sol yarıda kalır ve kendi düzenini kullanır.
+    @Published var showRoom = UserDefaults.standard.bool(forKey: "nowlightShowRoom") {
+        didSet { UserDefaults.standard.set(showRoom, forKey: "nowlightShowRoom"); layout = Self.savedLayout() }
+    }
+    @Published private(set) var layout: [String: TileRect] = Nowlight.savedLayout()
+
+    nonisolated static var roomActive: Bool { UserDefaults.standard.bool(forKey: "nowlightShowRoom") && RoomModel.exists }
+    nonisolated private static var layoutKey: String { roomActive ? "nowlightLayoutRoom" : "nowlightLayout" }
+    nonisolated private static func savedLayout() -> [String: TileRect] {
+        UserDefaults.standard.data(forKey: layoutKey).flatMap { try? JSONDecoder().decode([String: TileRect].self, from: $0) } ?? [:]
+    }
 
     func place(_ rects: [String: TileRect]) {
         layout.merge(rects) { _, new in new }
-        if let d = try? JSONEncoder().encode(layout) { UserDefaults.standard.set(d, forKey: "nowlightLayout") }
+        if let d = try? JSONEncoder().encode(layout) { UserDefaults.standard.set(d, forKey: Self.layoutKey) }
     }
-    func resetLayout() { layout = [:]; UserDefaults.standard.removeObject(forKey: "nowlightLayout") }
+    func resetLayout() { layout = [:]; UserDefaults.standard.removeObject(forKey: Self.layoutKey) }
 
     private var token: String?
     private var holdUntil = Date.distantPast     // komuttan hemen sonra gelen eski durum, düğmeyi geri çevirmesin
@@ -230,7 +239,18 @@ struct NowlightTabView: View {
         if lights.count > 1 {
             items.append(NowlightItem(id: "all", title: anyOn ? L("Tümünü kapat") : L("Tümünü aç"), icon: "power", on: anyOn, linked: true, device: nil) { store.setAll(!anyOn) })
         }
-        return NowlightBoard(items: items)
+        let room = store.showRoom && RoomModel.exists
+        return HStack(spacing: 12) {
+            NowlightBoard(items: items)
+            if room {
+                RoomView(on: Set(store.devices.filter { $0.value == 1 }.map(\.id))) { id in
+                    if !store.editing, let d = store.devices.first(where: { $0.id == id }) { store.toggle(d) }
+                }
+                .frame(width: 270)
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .padding(.vertical, 2)
+            }
+        }
             .overlay(alignment: .bottom) {
                 if let e = store.error, !store.editing {
                     Text(e).font(.system(size: 10)).foregroundStyle(.orange).lineLimit(2).multilineTextAlignment(.center).allowsHitTesting(false)
@@ -284,7 +304,8 @@ struct NowlightItem: Identifiable {
 struct TileRect: Codable, Equatable {
     var x: Int, y: Int, w: Int, h: Int
 
-    static let columns = 12, rows = 4
+    static var columns: Int { Nowlight.roomActive ? 6 : 12 }
+    static let rows = 4
 
     var inside: Bool { x >= 0 && y >= 0 && w >= 1 && h >= 1 && x + w <= Self.columns && y + h <= Self.rows }
     func overlaps(_ o: TileRect) -> Bool { x < o.x + o.w && o.x < x + w && y < o.y + o.h && o.y < y + h }
@@ -469,6 +490,11 @@ struct NowlightEditButton: View {
     var body: some View {
         if store.connected && !store.devices.isEmpty {
             HStack(spacing: 6) {
+                if RoomModel.exists && !store.editing {
+                    Button { withAnimation(.snappy(duration: 0.25)) { store.showRoom.toggle() } } label: {
+                        Image(systemName: store.showRoom ? "cube.fill" : "cube").foregroundStyle(store.showRoom ? Color.white : .white.opacity(0.5))
+                    }.morph(L("3D oda"))
+                }
                 if store.editing {
                     Button { withAnimation { store.resetLayout() } } label: {
                         Image(systemName: "arrow.counterclockwise").foregroundStyle(.white.opacity(0.6))
@@ -516,6 +542,11 @@ struct NowlightSettingsRows: View {
             }
         }
         if let e = store.error { Text(e).font(.caption).foregroundStyle(.orange) }
+        Toggle("3D oda modelini göster", isOn: $store.showRoom).disabled(!RoomModel.exists)
+        if !RoomModel.exists {
+            Text("Model dosyası yok. Room.scn ve Room.json dosyaları Uygulama Desteği › Mate Notch › Room klasöründe olmalı.")
+                .font(.caption).foregroundStyle(.secondary)
+        }
         Color.clear.frame(height: 0).task { await store.refresh() }
     }
 }

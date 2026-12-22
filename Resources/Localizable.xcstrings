@@ -1,6 +1,142 @@
 {
   "sourceLanguage": "tr",
   "strings": {
+    "Klavye ışığı otomatik ayarlandığında da göster" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Also show automatic keyboard backlight changes"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auch automatische Änderungen der Tastaturbeleuchtung anzeigen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar también los cambios automáticos de la retroiluminación del teclado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher aussi les changements automatiques du rétroéclairage du clavier"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar também as mudanças automáticas da luz do teclado"
+          }
+        }
+      }
+    },
+    "3D oda" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3D room"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3D-Zimmer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habitación 3D"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chambre 3D"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quarto 3D"
+          }
+        }
+      }
+    },
+    "3D oda modelini göster" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show the 3D room model"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3D-Zimmermodell anzeigen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar el modelo 3D de la habitación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher le modèle 3D de la chambre"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar o modelo 3D do quarto"
+          }
+        }
+      }
+    },
+    "Model dosyası yok. Room.scn ve Room.json dosyaları Uygulama Desteği › Mate Notch › Room klasöründe olmalı." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No model file. Room.scn and Room.json must be in Application Support › Mate Notch › Room."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Modelldatei. Room.scn und Room.json müssen in Application Support › Mate Notch › Room liegen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay archivo de modelo. Room.scn y Room.json deben estar en Application Support › Mate Notch › Room."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun fichier de modèle. Room.scn et Room.json doivent se trouver dans Application Support › Mate Notch › Room."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum arquivo de modelo. Room.scn e Room.json devem estar em Application Support › Mate Notch › Room."
+          }
+        }
+      }
+    },
     "Otomatik parlaklık ayarında da göster" : {
       "localizations" : {
         "en" : {

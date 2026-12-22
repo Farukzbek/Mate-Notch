@@ -1291,6 +1291,7 @@ struct SettingsView: View {
     @AppStorage(Pref.hudBrightness) var hudBrightness = true
     @AppStorage(Pref.hudKeyboard) var hudKeyboard = true
     @AppStorage(Pref.hudBrightnessAuto) var hudBrightnessAuto = false
+    @AppStorage(Pref.hudKeyboardAuto) var hudKeyboardAuto = false
     @AppStorage(Pref.hudStyle) var hudStyle = "bar"
     @AppStorage(Pref.hudDuration) var hudDuration = 1.6
     @AppStorage(Pref.hudHideSystem) var hudHideSystem = false
@@ -1458,6 +1459,7 @@ struct SettingsView: View {
                 Toggle("Otomatik parlaklık ayarında da göster", isOn: $hudBrightnessAuto).disabled(!hudBrightness).srow("hud/Otomatik parlaklık ayarında da göster")
                 Toggle("Klavye aydınlatması değişikliklerini göster", isOn: $hudKeyboard).srow("hud/Klavye aydınlatması değişikliklerini göster")
                     .disabled(!hud.keyboardAvailable).collapsesNotch()
+                Toggle("Klavye ışığı otomatik ayarlandığında da göster", isOn: $hudKeyboardAuto).disabled(!hud.keyboardAvailable || !hudKeyboard).srow("hud/Klavye ışığı otomatik ayarlandığında da göster")
                 Picker("Gösterge stili", selection: $hudStyle) {
                     Text("Çubuk + yüzde").tag("bar")
                     Text("Yalnızca çubuk").tag("barOnly")
