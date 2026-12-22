@@ -46,7 +46,6 @@ final class HUDService: ObservableObject {
     // Parlaklık/klavye: yavaş (otomatik parlaklık) kaymaları saymamak için "taban" değer
     private var brightBase: Float?, brightBaseAt = Date()
     private var kbBase: Float?, kbBaseAt = Date()
-    private var brightFilter = AutoChangeFilter()
     private var kbFilter = AutoChangeFilter()
 
     // MARK: Başlat
@@ -222,22 +221,37 @@ final class HUDService: ObservableObject {
         return unsafeBitCast(c.method(for: sel), to: F.self)(c, sel, min(1, max(0, v)), id)
     }
 
-    /// 0,2 sn'de bir okur. Yalnızca KISA sürede ≥ %3 değişimi "tuşa basıldı" sayar (otomatik parlaklığın yavaş kayması HUD çıkarmaz).
+    /// Parlaklığı az önce kullanıcı mı değiştirdi? Parlaklık tuşu (sistem tanımlı olay) ya da imleç Denetim Merkezi /
+    /// Sistem Ayarları'ndayken yapılan tıklama-sürükleme. İkisi de yoksa değişimi macOS kendiliğinden yapmıştır.
+    private static func userIsAdjustingBrightness() -> Bool {
+        func since(_ t: CGEventType) -> Double { CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: t) }
+        if since(CGEventType(rawValue: 14)!) < 1.2 { return true }                       // NX_SYSDEFINED: medya / parlaklık tuşları
+        guard min(since(.leftMouseDown), since(.leftMouseDragged), since(.leftMouseUp)) < 1.2,
+              let mouse = CGEvent(source: nil)?.location,
+              let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]]
+        else { return false }
+        return windows.contains { w in
+            guard let pid = w[kCGWindowOwnerPID as String] as? pid_t, let b = w[kCGWindowBounds as String] as? NSDictionary,
+                  let frame = CGRect(dictionaryRepresentation: b), frame.contains(mouse),
+                  let id = NSRunningApplication(processIdentifier: pid)?.bundleIdentifier else { return false }
+            return id == "com.apple.controlcenter" && frame.height > 60 || id == "com.apple.systempreferences"     // menü çubuğu simgeleri sayılmaz
+        }
+    }
+
+    /// 0,2 sn'de bir okur. Parlaklıkta varsayılan olarak yalnızca kullanıcının yaptığı değişim gösterilir; "otomatik
+    /// değişimleri de göster" açıksa macOS'un kendi ayarlamaları (ortam ışığı, boşta kısma) da çıkar.
     private func poll() {
         let d = UserDefaults.standard
         let now = Date()
-        // Tuş adımı büyük ayarlandıysa (tuşları biz işliyorsak) "elle yapılmış" sayılacak en büyük sıçrama da büyür
-        let stepFrac = Float(max(1, min(20, d.double(forKey: Pref.hudStep)))) / 100
-        let maxManual: Float = d.bool(forKey: Pref.hudHideSystem) ? max(0.15, stepFrac * 2 + 0.03) : 0.15
         if d.bool(forKey: Pref.hudBrightness), let b = Self.readBrightness() {
             if brightBase == nil || now < brightMutedUntil { brightBase = b; brightBaseAt = now }
             else if let base = brightBase {
                 let active = visible && kind == .brightness
+                let showAuto = d.bool(forKey: Pref.hudBrightnessAuto)
                 if abs(b - base) >= (active ? 0.003 : 0.03) {
-                    let auto = brightFilter.isAutomatic(from: base, to: b, maxManualJump: maxManual)
                     brightBase = b; brightBaseAt = now
-                    if !auto { show(.brightness, level: Double(b)) }
-                } else if now.timeIntervalSince(brightBaseAt) > 1.5 { brightBase = b; brightBaseAt = now }
+                    if showAuto || Self.userIsAdjustingBrightness() { show(.brightness, level: Double(b)) }
+                } else if now.timeIntervalSince(brightBaseAt) > (showAuto ? 10 : 1.5) { brightBase = b; brightBaseAt = now }   // yavaş otomatik kayma birikerek görünsün
             }
         }
         if d.bool(forKey: Pref.hudKeyboard), keyboardAvailable, let k = readKeyboard() {

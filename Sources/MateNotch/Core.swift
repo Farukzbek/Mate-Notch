@@ -156,6 +156,7 @@ enum Pref {
     static let weatherLon = "weatherLon"
     static let hudVolume = "hudVolume"
     static let hudBrightness = "hudBrightness"
+    static let hudBrightnessAuto = "hudBrightnessAuto"
     static let hudKeyboard = "hudKeyboard"
     static let hudStyle = "hudStyle"
     static let hudDuration = "hudDuration"

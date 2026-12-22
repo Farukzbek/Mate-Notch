@@ -1290,6 +1290,7 @@ struct SettingsView: View {
     @AppStorage(Pref.hudVolume) var hudVolume = true
     @AppStorage(Pref.hudBrightness) var hudBrightness = true
     @AppStorage(Pref.hudKeyboard) var hudKeyboard = true
+    @AppStorage(Pref.hudBrightnessAuto) var hudBrightnessAuto = false
     @AppStorage(Pref.hudStyle) var hudStyle = "bar"
     @AppStorage(Pref.hudDuration) var hudDuration = 1.6
     @AppStorage(Pref.hudHideSystem) var hudHideSystem = false
@@ -1454,6 +1455,7 @@ struct SettingsView: View {
             Section("Ses ve parlaklık göstergesi") {
                 Toggle("Ses değişikliklerini notch'ta göster", isOn: $hudVolume).collapsesNotch().srow("hud/Ses değişikliklerini notch'ta göster")
                 Toggle("Parlaklık değişikliklerini notch'ta göster", isOn: $hudBrightness).collapsesNotch().srow("hud/Parlaklık değişikliklerini notch'ta göster")
+                Toggle("Otomatik parlaklık ayarında da göster", isOn: $hudBrightnessAuto).disabled(!hudBrightness).srow("hud/Otomatik parlaklık ayarında da göster")
                 Toggle("Klavye aydınlatması değişikliklerini göster", isOn: $hudKeyboard).srow("hud/Klavye aydınlatması değişikliklerini göster")
                     .disabled(!hud.keyboardAvailable).collapsesNotch()
                 Picker("Gösterge stili", selection: $hudStyle) {

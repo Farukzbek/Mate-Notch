@@ -1,6 +1,40 @@
 {
   "sourceLanguage": "tr",
   "strings": {
+    "Otomatik parlaklık ayarında da göster" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Also show automatic brightness changes"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auch automatische Helligkeitsänderungen anzeigen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar también los cambios automáticos de brillo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher aussi les changements automatiques de luminosité"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar também as mudanças automáticas de brilho"
+          }
+        }
+      }
+    },
     "Düzenle" : {
       "localizations" : {
         "en" : {
