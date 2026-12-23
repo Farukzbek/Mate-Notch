@@ -256,7 +256,6 @@ enum WizardWindow {
         let h = min(640, vis.height - 160)
         window?.setFrame(NSRect(x: vis.midX - 290, y: vis.midY - h / 2 - 20, width: 580, height: h), display: true)
         NotchController.shared.close()
-        NSApp.activate(ignoringOtherApps: true)
-        window?.makeKeyAndOrderFront(nil)
+        window.map(WindowFront.show)
     }
 }

@@ -87,7 +87,6 @@ enum WhatsNewWindow {
         window?.close()
         window = w
         w.center()
-        NSApp.activate(ignoringOtherApps: true)
-        w.makeKeyAndOrderFront(nil)
+        WindowFront.show(w)
     }
 }

@@ -316,7 +316,6 @@ enum CleanerWindow {
         window?.setFrame(NSRect(x: vis.midX - 370, y: vis.minY + (vis.height - h) / 2 - 20, width: 740, height: h), display: true)
         CacheCleaner.shared.scan()
         NotchController.shared.close()
-        NSApp.activate(ignoringOtherApps: true)
-        window?.makeKeyAndOrderFront(nil)
+        window.map(WindowFront.show)
     }
 }

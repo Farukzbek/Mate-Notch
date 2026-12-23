@@ -199,7 +199,6 @@ enum MarkupWindow {
         w.setContentSize(NSSize(width: 860, height: 620))
         w.center()
         window = w
-        NSApp.activate(ignoringOtherApps: true)
-        w.makeKeyAndOrderFront(nil)
+        WindowFront.show(w)
     }
 }

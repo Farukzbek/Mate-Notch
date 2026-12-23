@@ -41,7 +41,7 @@ final class NotchController {
         panel.orderFrontRegardless()
 
         state.$isOpen.removeDuplicates().sink { [weak self] open in
-            self?.panel.ignoresMouseEvents = !open
+            self?.updateClickThrough(open: open)
         }.store(in: &bag)
 
         NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification,
@@ -69,6 +69,21 @@ final class NotchController {
             } else { self.toggle() }
         }
         HotKeyManager.shared.start()
+    }
+
+    /// Panel açık notch'tan büyüktür (gölge ve ayna payı). Yalnızca imleç notch'un üstündeyken tıklama alır;
+    /// yoksa saydam kısmı altındaki pencerelerin (örn. Ayarlar) tıklamalarını yutuyordu.
+    private func updateClickThrough(open: Bool) {
+        let ignore = !(open && (dragActive || openRect.contains(NSEvent.mouseLocation)))
+        if panel.ignoresMouseEvents != ignore { panel.ignoresMouseEvents = ignore }
+    }
+
+    /// Ayarlar penceresi taşındı: açık notch'un altına girerse notch çekilir, çıkınca önizleme için yeniden açılır.
+    func settingsMoved(_ frame: NSRect) {
+        let hold = !frame.intersects(openRect)
+        guard hold != state.previewHold else { return }
+        state.previewHold = hold
+        hold ? open() : close()
     }
 
     /// Panel, açık notch'a sığacak kadar büyük (gölge payıyla). Şeffaf alan başka pencerelerin tıklamasını engellemesin.
@@ -222,6 +237,7 @@ final class NotchController {
                   pb.canReadObject(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) else { return }
             dragActive = true
             state.dragging = true
+            updateClickThrough(open: state.isOpen)
             if state.isOpen { state.tab = .shelf }                   // açıksa Raf'a (AirDrop alanı) geç
         }
         // İmleç AirDrop kutusunun üstünde mi? (kutu renk değiştirir, bırakınca gönderilir)
@@ -267,6 +283,9 @@ final class NotchController {
             state.dragging = false
         default: break
         }
+
+        // Sürükleme sürerken değiştirilmez: notch'tan dışarı başlayan sürükleme yarıda kesilmesin.
+        if e.type == .mouseMoved || e.type == .leftMouseUp { updateClickThrough(open: state.isOpen) }
 
         // Yalnızca fare hareketinde: tuş basılıyken yapılan sürüklemelerde (pencere taşıma vb.) "üzerine gelince aç" çalışmaz.
         if e.type == .mouseMoved { hover(inHot: inHot, inOpen: inOpen, onHover: onHover) }
@@ -327,6 +346,7 @@ enum LaunchAtLogin {
 
 enum SettingsWindow {
     private static var window: NSWindow?
+    private static var moveObserver: NSObjectProtocol?
 
     static func show() {
         if window == nil {
@@ -338,6 +358,12 @@ enum SettingsWindow {
             window = w
             NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: w, queue: .main) { _ in
                 NotchState.shared.previewHold = false     // pencere kapanınca notch normal davranışına döner
+                NSApp.setActivationPolicy(.accessory)     // Dock simgesi yalnızca ayarlar açıkken durur
+            }
+        }
+        if moveObserver == nil, let w = window {
+            moveObserver = NotificationCenter.default.addObserver(forName: NSWindow.didMoveNotification, object: w, queue: .main) { _ in
+                if w.isVisible { NotchController.shared.settingsMoved(w.frame) }
             }
         }
         // Pencere notch'un ve açık notch önizlemesinin ALTINA yerleşir; ikisi aynı anda görünür.
@@ -349,7 +375,26 @@ enum SettingsWindow {
 
         NotchState.shared.previewHold = true            // ayar yaparken notch açık kalır
         NotchController.shared.open()
+        NSApp.setActivationPolicy(.regular)             // Dock ve ⌘Tab'da görünür: başka pencerenin arkasında kalırsa geri getirilebilir
+        window.map(WindowFront.show)
+    }
+}
+
+/// Pencereyi kesin olarak öne getirir. macOS 14'ten beri `activate` yalnızca bir istek: sistem reddederse
+/// `makeKeyAndOrderFront` pencereyi öndeki uygulamanın ARKASINDA açıyordu.
+enum WindowFront {
+    static func show(_ w: NSWindow) {
+        w.collectionBehavior.insert(.moveToActiveSpace)     // başka masaüstünde kalmışsa bulunulan masaüstüne gelsin
+        if w.isMiniaturized { w.deminiaturize(nil) }
+        w.orderFrontRegardless()
         NSApp.activate(ignoringOtherApps: true)
-        window?.makeKeyAndOrderFront(nil)
+        w.makeKeyAndOrderFront(nil)
+        // Etkinleşme ve Dock türü değişimi eşzamansız: bir an sonra hâlâ öne geçilmediyse yinele
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+            guard w.isVisible, !(NSApp.isActive && w.isKeyWindow) else { return }
+            w.orderFrontRegardless()
+            NSApp.activate(ignoringOtherApps: true)
+            w.makeKeyAndOrderFront(nil)
+        }
     }
 }

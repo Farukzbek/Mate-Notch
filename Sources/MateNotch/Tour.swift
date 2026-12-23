@@ -150,8 +150,7 @@ enum TourWindow {
         let vis = (NSScreen.screens.first(where: { $0.safeAreaInsets.top > 0 }) ?? NSScreen.main)?.visibleFrame
             ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
         w.setFrame(NSRect(x: vis.midX - 270, y: vis.midY - 250, width: 540, height: 500), display: true)
-        NSApp.activate(ignoringOtherApps: true)
-        w.makeKeyAndOrderFront(nil)
+        WindowFront.show(w)
     }
 }
 
@@ -198,7 +197,6 @@ enum LanguageWindow {
         w.isReleasedWhenClosed = false
         window = w
         w.center()
-        NSApp.activate(ignoringOtherApps: true)
-        w.makeKeyAndOrderFront(nil)
+        WindowFront.show(w)
     }
 }

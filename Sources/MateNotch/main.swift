@@ -113,6 +113,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillTerminate(_ n: Notification) { MixerService.shared.stopAll(); ScreenLight.shared.hide() }
     @objc func markupClipboard() { MarkupWindow.showClipboard() }
     @objc func settings() { SettingsWindow.show() }
+    /// Dock simgesine (ya da Finder'dan uygulamaya) tıklanınca ayarlar öne gelir.
+    func applicationShouldHandleReopen(_ app: NSApplication, hasVisibleWindows: Bool) -> Bool { SettingsWindow.show(); return false }
 }
 
 let app = NSApplication.shared
