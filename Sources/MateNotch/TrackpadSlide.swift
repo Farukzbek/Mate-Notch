@@ -20,29 +20,40 @@ final class TrackpadSlide {
 
     private var devices: CFArray?                    // aygıtlar yaşadığı sürece tutulmalı
     private var running: [UnsafeMutableRawPointer] = []
+    private var wakeObserver: NSObjectProtocol?
+
+    // Parmak kareleri ve kaydırma olayları kendi iş parçacıklarında işlenir: arayüz meşgulken bile sayfa kaymaz.
+    // Aşağıdakiler `lock` altında okunup yazılır.
+    private let lock = NSLock()
+    private var listening = false
     private var recognizer = SlideRecognizer()
+    private var swallowing = false                   // etkin hareketin kaydırma akışı (ivmesi dahil) yutuluyor
+    private var gesture = 0                          // her yeni harekette artar
+    private var pending = 0                          // henüz uygulanmamış %1'lik adımlar
+    private var flushing = false
+
+    // Yalnızca ana iş parçacığında
+    private var applied = 0                          // seviyesi okunmuş hareket
     private var level: Float = 0                     // hareketin güncel hedefi; aygıttan geri okumak Bluetooth'ta kayma yapar
     private var levelReady = false
     private var volumeDevice = AudioObjectID()
-    private var wakeObserver: NSObjectProtocol?
-
-    // Hareket sürerken sayfa da kaymasın diye kaydırma olayları yutulur
     private var tap: CFMachPort?
-    private var tapSource: CFRunLoopSource?
-    private var dropMomentumUntil = Date.distantPast
+    private var tapLoop: CFRunLoop?
 
     // MARK: Aç / kapat
 
     func apply() {
         stop()
         guard UserDefaults.standard.bool(forKey: Pref.trackpadSlide) else { return }
-        recognizer = SlideRecognizer()
+        var r = SlideRecognizer()
         switch UserDefaults.standard.string(forKey: Pref.trackpadEdge) ?? "normal" {
-        case "narrow": recognizer.edge = 0.24
-        case "wide": recognizer.edge = 0.38
-        default: recognizer.edge = 0.3
+        case "narrow": r.edge = 0.24
+        case "wide": r.edge = 0.38
+        default: r.edge = 0.3
         }
+        lock.withLock { recognizer = r; swallowing = false; pending = 0; listening = true }
         startDevices()
+        startTap()
         wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { self?.apply() }     // uykudan sonra akış kesilebiliyor
         }
@@ -68,9 +79,10 @@ final class TrackpadSlide {
         let unregister = Self.fn("MTUnregisterContactFrameCallback", Register.self), halt = Self.fn("MTDeviceStop", Stop.self)
         for d in running { unregister?(d, Self.callback); _ = halt?(d) }
         running = []; devices = nil
+        lock.withLock { listening = false; swallowing = false; pending = 0 }
         if let t = tap { CGEvent.tapEnable(tap: t, enable: false); CFMachPortInvalidate(t) }
-        if let s = tapSource { CFRunLoopRemoveSource(CFRunLoopGetMain(), s, .commonModes) }
-        tap = nil; tapSource = nil
+        if let l = tapLoop { CFRunLoopStop(l) }
+        tap = nil; tapLoop = nil
     }
 
     // MARK: Dokunuşlar
@@ -86,25 +98,40 @@ final class TrackpadSlide {
                 points.append(CGPoint(x: CGFloat(t.load(fromByteOffset: 32, as: Float.self)), y: CGFloat(t.load(fromByteOffset: 36, as: Float.self))))
             }
         }
-        DispatchQueue.main.async { TrackpadSlide.shared.handle(points) }
+        TrackpadSlide.shared.handle(points)
         return 0
     }
 
+    /// Çerçevenin kendi iş parçacığında çalışır.
     private func handle(_ points: [CGPoint]) {
-        guard !running.isEmpty else { return }
+        lock.lock(); defer { lock.unlock() }
+        guard listening else { return }
         let before = recognizer.phase
         let steps = recognizer.frame(points)
         let now = recognizer.phase
-        if now != before {
-            switch now {
-            case .candidate: levelReady = false; setTap(true)
-            case .active(let side): levelReady = begin(side)
-            case .idle, .rejected:
-                if case .active = before { dropMomentumUntil = Date().addingTimeInterval(1.5) }     // parmak kalkınca süren kayma
-                else if case .candidate = before { setTap(false) }
-            }
+        guard case .active(let side) = now else { return }
+        if now != before { gesture += 1; pending = 0; swallowing = true }
+        pending += steps
+        guard !flushing, pending != 0 else { return }
+        flushing = true
+        DispatchQueue.main.async { self.flush(side) }
+    }
+
+    /// Biriken adımları ekran hızında (en çok ~60/sn) topluca uygular; trackpad saniyede 100'den fazla kare gönderiyor.
+    private func flush(_ side: SlideRecognizer.Side) {
+        let (steps, id): (Int, Int) = lock.withLock {
+            let n = pending
+            pending = 0
+            if n == 0 { flushing = false }
+            return (n, gesture)
         }
-        if steps != 0, levelReady, case .active(let side) = now { change(side, by: steps) }
+        guard steps != 0 else { return }
+        if id != applied { applied = id; levelReady = begin(side); if tap == nil { startTap() } }     // izin sonradan verilmiş olabilir
+        if levelReady { change(side, by: steps) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0 / 60) {
+            let s: SlideRecognizer.Side = self.lock.withLock { if case .active(let now) = self.recognizer.phase { return now }; return side }
+            self.flush(s)
+        }
     }
 
     private func begin(_ side: SlideRecognizer.Side) -> Bool {
@@ -127,11 +154,11 @@ final class TrackpadSlide {
         case .right:
             level = next
             setVolume(next)
-            HUDService.shared.show(.volume, level: Double(next), muted: next == 0)
+            HUDService.shared.show(.volume, level: Double(next), muted: next == 0, own: true)
         case .left:
             guard HUDService.setBrightness(next) else { return }
             level = next
-            HUDService.shared.show(.brightness, level: Double(next))
+            HUDService.shared.show(.brightness, level: Double(next), own: true)
         }
     }
 
@@ -147,33 +174,45 @@ final class TrackpadSlide {
 
     // MARK: Kaydırmayı yutma (Erişilebilirlik izni varsa)
 
-    private func setTap(_ on: Bool) {
-        if tap == nil, on, AXIsProcessTrusted() {
-            tap = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap, options: .defaultTap,
-                                    eventsOfInterest: CGEventMask(1 << CGEventType.scrollWheel.rawValue), callback: { _, type, event, _ in
-                TrackpadSlide.shared.swallow(type, event) ? nil : Unmanaged.passUnretained(event)
-            }, userInfo: nil)
-            if let t = tap {
-                tapSource = CFMachPortCreateRunLoopSource(nil, t, 0)
-                CFRunLoopAddSource(CFRunLoopGetMain(), tapSource, .commonModes)
-            }
+    private func startTap() {
+        guard tap == nil, AXIsProcessTrusted(),
+              let t = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap, options: .defaultTap,
+                                        eventsOfInterest: CGEventMask(1 << CGEventType.scrollWheel.rawValue), callback: { _, type, event, _ in
+                  TrackpadSlide.shared.swallow(type, event) ? nil : Unmanaged.passUnretained(event)
+              }, userInfo: nil) else { return }
+        tap = t
+        let source = CFMachPortCreateRunLoopSource(nil, t, 0)
+        let ready = DispatchSemaphore(value: 0)
+        var loop: CFRunLoop?
+        let thread = Thread {
+            loop = CFRunLoopGetCurrent()
+            CFRunLoopAddSource(loop, source, .commonModes)
+            ready.signal()
+            CFRunLoopRun()
         }
-        if on { dropMomentumUntil = .distantPast }
-        if let t = tap { CGEvent.tapEnable(tap: t, enable: on) }
+        thread.qualityOfService = .userInteractive
+        thread.name = "TrackpadSlide"
+        thread.start()
+        ready.wait()
+        tapLoop = loop
+        CGEvent.tapEnable(tap: t, enable: true)
     }
 
+    /// Kaydırma olayı yutulsun mu? Kendi iş parçacığında çalışır.
     private func swallow(_ type: CGEventType, _ event: CGEvent) -> Bool {
+        if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
+            DispatchQueue.main.async { if let t = self.tap { CGEvent.tapEnable(tap: t, enable: true) } }
+            return false
+        }
         guard type == .scrollWheel else { return false }
+        let phase = event.getIntegerValueField(.scrollWheelEventScrollPhase), momentum = event.getIntegerValueField(.scrollWheelEventMomentumPhase)
+        guard phase != 0 || momentum != 0 else { return false }                 // fare tekerleği
+        lock.lock(); defer { lock.unlock() }
         switch recognizer.phase {
         case .candidate, .active: return true
         case .idle, .rejected:
-            if Date() < dropMomentumUntil {
-                // Hareketin devamı: son "bitti" olayı ve ivmeyle süren kayma
-                if event.getIntegerValueField(.scrollWheelEventMomentumPhase) != 0 { return true }
-                if event.getIntegerValueField(.scrollWheelEventScrollPhase) == 4 { return true }       // ended
-            }
-            if let t = tap { CGEvent.tapEnable(tap: t, enable: false) }        // iş bitti: normal kaydırmaya hiç dokunma
-            return false
+            if phase == 1 || phase == 128 { swallowing = false }                // began / mayBegin: yeni, bizi ilgilendirmeyen kaydırma
+            return swallowing                                                   // hareketin kalanı ve ivmesi
         }
     }
 }

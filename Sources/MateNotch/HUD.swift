@@ -4,16 +4,22 @@ import CoreAudio
 import CoreGraphics
 import ApplicationServices
 
+/// Göstergenin hızla değişen değerleri. Ayrı nesne: her %1'lik adımda notch'un tamamı değil, yalnızca çubuk yeniden çizilsin.
+final class HUDMeter: ObservableObject {
+    @Published var kind: HUDService.Kind = .volume
+    @Published var level: Double = 0          // 0...1
+    @Published var muted = false
+    @Published var headphone: String?         // ses çıkışı kulaklıksa onun simgesi
+    @Published var rapid = false              // art arda değişiyor: rakam ve yay animasyonları her adımda baştan başlamasın
+}
+
 /// Ses / parlaklık / klavye aydınlatması değişikliklerini notch'ta gösterir.
 /// Parlaklık ve klavye ışığında macOS'un KENDİLİĞİNDEN yaptığı değişimler (ortam ışığı, boşta kısma), ayarı açılmadıkça gösterilmez.
 final class HUDService: ObservableObject {
     static let shared = HUDService()
     enum Kind { case volume, brightness, keyboard }
 
-    @Published var kind: Kind = .volume
-    @Published var level: Double = 0          // 0...1
-    @Published var muted = false
-    @Published var headphone: String?         // ses çıkışı kulaklıksa onun simgesi
+    let meter = HUDMeter()
     @Published var visible = false
     @Published var keyboardAvailable = false
     @Published var hideStatus = ""            // "sistem göstergesini gizle" durumu / uyarısı
@@ -41,7 +47,16 @@ final class HUDService: ObservableObject {
 
     // MARK: Gösterme
 
-    func show(_ k: Kind, level: Double, muted: Bool = false, force: Bool = false) {
+    private var lastShow = Date.distantPast
+    private var iconDevice: AudioObjectID = 0
+    private var ownUntil: [Kind: Date] = [:]
+    /// Değişimi az önce biz mi yaptık? Sistemden geri okunan (yuvarlanmış ya da gecikmiş) değer çubuğu geri zıplatmasın.
+    private func isEcho(_ k: Kind) -> Bool { Date() < (ownUntil[k] ?? .distantPast) }
+
+    /// `own`: değeri Mate Notch'un kendisi yazdı (tuş ya da trackpad).
+    func show(_ k: Kind, level: Double, muted: Bool = false, force: Bool = false, own: Bool = false) {
+        let now = Date()
+        if own { ownUntil[k] = now.addingTimeInterval(0.4) }
         let d = UserDefaults.standard
         if !force {
             switch k {
@@ -52,15 +67,24 @@ final class HUDService: ObservableObject {
         }
         let lv = min(1, max(0, level))
         // Aynı tuş basışı birkaç yoldan (tuş yakalama, CoreAudio, yoklama) gelir: aynı değeri tekrar yayınlama, animasyonu yeniden başlatma.
-        if kind != k { kind = k }
-        if abs(self.level - lv) >= 0.002 { self.level = lv }
-        if self.muted != muted { self.muted = muted }
+        let m = meter
+        let rapid = visible && m.kind == k && now.timeIntervalSince(lastShow) < 0.18
+        lastShow = now
+        if m.rapid != rapid { m.rapid = rapid }
+        let changed = m.kind != k || abs(m.level - lv) >= 0.002 || m.muted != muted
+        if m.kind != k { m.kind = k }
+        if abs(m.level - lv) >= 0.002 { m.level = lv }
+        if m.muted != muted { m.muted = muted }
         if k == .volume {
-            let h = BluetoothService.headphoneIcon(Self.defaultOutput())
-            if headphone != h { headphone = h }
+            let dev = Self.defaultOutput()
+            if !visible || dev != iconDevice {
+                iconDevice = dev
+                let h = BluetoothService.headphoneIcon(dev)
+                if m.headphone != h { m.headphone = h }
+            }
         }
         if !visible { withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) { visible = true } }
-        BuddyService.shared.hudReact(k, level: lv, muted: muted)
+        if changed || !rapid { BuddyService.shared.hudReact(k, level: lv, muted: muted) }
         hideWork?.cancel()
         let w = DispatchWorkItem { [weak self] in
             withAnimation(.easeOut(duration: 0.25)) { self?.visible = false }
@@ -136,7 +160,7 @@ final class HUDService: ObservableObject {
         guard let v = Self.readVolume(dev) else { return }
         let m = Self.readMute(dev)
         defer { lastVolume = v; lastMuted = m }
-        guard !initial, lastVolume != nil else { return }
+        guard !initial, lastVolume != nil, !isEcho(.volume) else { return }
         if abs(v - (lastVolume ?? v)) > 0.001 || m != lastMuted { show(.volume, level: Double(v), muted: m) }
     }
 
@@ -223,9 +247,9 @@ final class HUDService: ObservableObject {
         let d = UserDefaults.standard
         let now = Date()
         if d.bool(forKey: Pref.hudBrightness), let b = Self.readBrightness() {
-            if brightBase == nil || now < brightMutedUntil { brightBase = b; brightBaseAt = now }
+            if brightBase == nil || now < brightMutedUntil || isEcho(.brightness) { brightBase = b; brightBaseAt = now }
             else if let base = brightBase {
-                let active = visible && kind == .brightness
+                let active = visible && meter.kind == .brightness
                 let showAuto = d.bool(forKey: Pref.hudBrightnessAuto)
                 if abs(b - base) >= (active ? 0.003 : 0.03) {
                     brightBase = b; brightBaseAt = now
@@ -234,9 +258,9 @@ final class HUDService: ObservableObject {
             }
         }
         if d.bool(forKey: Pref.hudKeyboard), keyboardAvailable, let k = readKeyboard() {
-            if kbBase == nil { kbBase = k; kbBaseAt = now }
+            if kbBase == nil || isEcho(.keyboard) { kbBase = k; kbBaseAt = now }
             else if let base = kbBase {
-                let active = visible && kind == .keyboard
+                let active = visible && meter.kind == .keyboard
                 let showAuto = d.bool(forKey: Pref.hudKeyboardAuto)
                 if abs(k - base) >= (active ? 0.003 : 0.03) {
                     kbBase = k; kbBaseAt = now
@@ -350,7 +374,7 @@ final class SystemKeys {
             guard let b = HUDService.readBrightness() else { return pass }
             if down {
                 let n = key == 2 ? b + step : b - step
-                if HUDService.setBrightness(n) { HUDService.shared.show(.brightness, level: Double(min(1, max(0, n)))) }
+                if HUDService.setBrightness(n) { HUDService.shared.show(.brightness, level: Double(min(1, max(0, n))), own: true) }
             }
             return nil
         case 21, 22:    // KEYBOARD ILLUMINATION UP / DOWN
@@ -358,7 +382,7 @@ final class SystemKeys {
             guard h.keyboardAvailable, let k = h.readKeyboard() else { return pass }
             if down {
                 let n = key == 21 ? k + keyStep : k - keyStep
-                if h.setKeyboard(n) { h.show(.keyboard, level: Double(min(1, max(0, n)))) }
+                if h.setKeyboard(n) { h.show(.keyboard, level: Double(min(1, max(0, n))), own: true) }
             }
             return nil
         default: return pass
@@ -402,14 +426,14 @@ final class SystemKeys {
             mute = vol == 0
             set(kAudioDevicePropertyMute, mute ? 1 : 0)
         }
-        HUDService.shared.show(.volume, level: Double(vol), muted: mute)
+        HUDService.shared.show(.volume, level: Double(vol), muted: mute, own: true)
     }
 }
 
 // MARK: - Görünüm
 
 struct HUDBanner: View {
-    @ObservedObject var hud = HUDService.shared
+    @ObservedObject var hud = HUDService.shared.meter
     @AppStorage(Pref.hudStyle) var style = "bar"
     @AppStorage("hudSize") var size = "normal"
     @AppStorage("hudTint") var tint = "white"
@@ -449,14 +473,14 @@ struct HUDBanner: View {
                 Text(hud.muted ? "Sessiz" : "\(Int((hud.level * 100).rounded()))%")
                     .font(.system(size: 11.5, weight: .semibold, design: .rounded)).monospacedDigit()
                     .frame(minWidth: 34, alignment: .trailing)
-                    .contentTransition(.numericText(value: hud.muted ? 0 : -(hud.level * 100).rounded()))
+                    .contentTransition(hud.rapid ? .identity : .numericText(value: hud.muted ? 0 : -(hud.level * 100).rounded()))
             }
         }
         .foregroundStyle(tint == "white" ? Color.white : tintColor)
         .scaleEffect(Self.scale(size))
         .padding(.horizontal, 18)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .animation(.spring(response: 0.3, dampingFraction: 0.8), value: hud.level)
+        .animation(hud.rapid ? .linear(duration: 0.06) : .spring(response: 0.3, dampingFraction: 0.8), value: hud.level)
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: hud.muted)
     }
 }
