@@ -159,6 +159,8 @@ enum Pref {
     static let hudBrightnessAuto = "hudBrightnessAuto"
     static let hudKeyboard = "hudKeyboard"
     static let hudKeyboardAuto = "hudKeyboardAuto"
+    static let trackpadSlide = "trackpadSlide"
+    static let trackpadEdge = "trackpadEdge"
     static let hudStyle = "hudStyle"
     static let hudDuration = "hudDuration"
     static let hudHideSystem = "hudHideSystem"

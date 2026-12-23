@@ -1,6 +1,176 @@
 {
   "sourceLanguage": "tr",
   "strings": {
+    "Trackpad kenarından ses ve parlaklık" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volume and brightness from the trackpad edges"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lautstärke und Helligkeit über die Trackpad-Ränder"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volumen y brillo desde los bordes del trackpad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volume et luminosité depuis les bords du trackpad"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volume e brilho pelas bordas do trackpad"
+          }
+        }
+      }
+    },
+    "Trackpad kenar genişliği" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackpad edge width"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breite des Trackpad-Rands"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancho del borde del trackpad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Largeur du bord du trackpad"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Largura da borda do trackpad"
+          }
+        }
+      }
+    },
+    "Dar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Narrow"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schmal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estrecho"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étroit"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estreita"
+          }
+        }
+      }
+    },
+    "Geniş" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wide"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancho"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Large"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Larga"
+          }
+        }
+      }
+    },
+    "İki parmağını trackpad'in sağ kenarında yukarı/aşağı kaydırınca ses, sol kenarında parlaklık %1'lik adımlarla değişir. O sırada sayfanın kaymaması için Erişilebilirlik izni gerekir." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slide two fingers up or down on the right edge of the trackpad to change the volume, on the left edge to change the brightness, in 1% steps. Accessibility access is needed so the page does not scroll meanwhile."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streiche mit zwei Fingern am rechten Trackpad-Rand nach oben oder unten für die Lautstärke, am linken Rand für die Helligkeit, in 1-%-Schritten. Damit die Seite dabei nicht scrollt, ist die Bedienungshilfen-Freigabe nötig."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desliza dos dedos arriba o abajo en el borde derecho del trackpad para cambiar el volumen y en el izquierdo para el brillo, en pasos del 1 %. Se necesita el permiso de Accesibilidad para que la página no se desplace mientras tanto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faites glisser deux doigts vers le haut ou le bas sur le bord droit du trackpad pour le volume, sur le bord gauche pour la luminosité, par pas de 1 %. L’autorisation Accessibilité est nécessaire pour que la page ne défile pas pendant ce temps."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deslize dois dedos para cima ou para baixo na borda direita do trackpad para mudar o volume e na esquerda para o brilho, em passos de 1%. A permissão de Acessibilidade é necessária para que a página não role enquanto isso."
+          }
+        }
+      }
+    },
     "Klavye ışığı otomatik ayarlandığında da göster" : {
       "localizations" : {
         "en" : {

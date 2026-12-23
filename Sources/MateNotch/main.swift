@@ -21,6 +21,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         BuddyService.shared.start()
         MixerService.shared.startBackground()          // kayıtlı uygulama seviyeleri uygulanır
         HUDService.shared.start()
+        TrackpadSlide.shared.apply()
         PrivacyService.shared.start()
         DeviceBatteryService.shared.start()
         FocusService.shared.start()

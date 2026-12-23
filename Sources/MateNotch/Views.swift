@@ -1292,6 +1292,8 @@ struct SettingsView: View {
     @AppStorage(Pref.hudKeyboard) var hudKeyboard = true
     @AppStorage(Pref.hudBrightnessAuto) var hudBrightnessAuto = false
     @AppStorage(Pref.hudKeyboardAuto) var hudKeyboardAuto = false
+    @AppStorage(Pref.trackpadSlide) var trackpadSlide = false
+    @AppStorage(Pref.trackpadEdge) var trackpadEdge = "normal"
     @AppStorage(Pref.hudStyle) var hudStyle = "bar"
     @AppStorage(Pref.hudDuration) var hudDuration = 1.6
     @AppStorage(Pref.hudHideSystem) var hudHideSystem = false
@@ -1460,6 +1462,18 @@ struct SettingsView: View {
                 Toggle("Klavye aydınlatması değişikliklerini göster", isOn: $hudKeyboard).srow("hud/Klavye aydınlatması değişikliklerini göster")
                     .disabled(!hud.keyboardAvailable).collapsesNotch()
                 Toggle("Klavye ışığı otomatik ayarlandığında da göster", isOn: $hudKeyboardAuto).disabled(!hud.keyboardAvailable || !hudKeyboard).srow("hud/Klavye ışığı otomatik ayarlandığında da göster")
+                Toggle("Trackpad kenarından ses ve parlaklık", isOn: $trackpadSlide).srow("hud/Trackpad kenarından ses ve parlaklık")
+                    .onChange(of: trackpadSlide) { _, _ in TrackpadSlide.shared.apply() }
+                if trackpadSlide {
+                    Picker("Trackpad kenar genişliği", selection: $trackpadEdge) {
+                        Text("Dar").tag("narrow")
+                        Text("Normal").tag("normal")
+                        Text("Geniş").tag("wide")
+                    }.srow("hud/Trackpad kenar genişliği")
+                    .onChange(of: trackpadEdge) { _, _ in TrackpadSlide.shared.apply() }
+                }
+                Text("İki parmağını trackpad'in sağ kenarında yukarı/aşağı kaydırınca ses, sol kenarında parlaklık %1'lik adımlarla değişir. O sırada sayfanın kaymaması için Erişilebilirlik izni gerekir.")
+                    .font(.caption).foregroundStyle(.secondary)
                 Picker("Gösterge stili", selection: $hudStyle) {
                     Text("Çubuk + yüzde").tag("bar")
                     Text("Yalnızca çubuk").tag("barOnly")
